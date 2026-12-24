@@ -125,3 +125,12 @@ test('우리 부서 예약: 같은 부서, 오늘 이후만, 시간순', () => {
   assert.deepEqual(arr(Lib.deptBookings(items, '퇴직', '2026-12-24')).map(x => x.id), ['e', 'd', 'a']);
   assert.deepEqual(arr(Lib.deptBookings(items, '', '2026-12-24')), []);
 });
+
+test('평일: 주말이면 다음 월요일로, 평일은 그대로', () => {
+  assert.equal(Lib.isWeekend('2026-12-26'), true);  // 토
+  assert.equal(Lib.isWeekend('2026-12-27'), true);  // 일
+  assert.equal(Lib.isWeekend('2026-12-25'), false); // 금
+  assert.equal(Lib.workday('2026-12-26'), '2026-12-28');
+  assert.equal(Lib.workday('2026-12-27'), '2026-12-28');
+  assert.equal(Lib.workday('2026-12-24'), '2026-12-24');
+});

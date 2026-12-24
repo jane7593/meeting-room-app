@@ -12,7 +12,7 @@
   var state = {
     tab: 'status',
     room: ROOMS[0].id, // 항상 대회의실로 시작
-    date: Lib.nowSeoul().date,
+    date: Lib.workday(Lib.nowSeoul().date), // 주말이면 다음 월요일
     items: [],       // 현재 주의 예약 (전체 회의실)
     todayItems: [],  // 오늘 예약 (상태 문구용)
     calOpen: false,
@@ -65,7 +65,7 @@
     document.body.classList.toggle('small-room', state.room !== ROOMS[0].id);
 
     var today = Lib.nowSeoul().date;
-    $('days').innerHTML = Lib.weekDays(state.date).map(function (d) {
+    $('days').innerHTML = Lib.weekDays(state.date).slice(0, 5).map(function (d) { // 월~금
       var has = state.items.some(function (b) { return b.room === state.room && b.date === d; });
       var cls = 'day' + (d === state.date ? ' on' : '') + (d === today ? ' today' : '') + (has ? ' has' : '');
       var p = d.split('-');
@@ -296,8 +296,9 @@
       html += '<div class="mon" data-month="' + first.slice(0, 7) + '"><div class="mtitle">' + ymdLabel(first) + '</div><div class="mgrid">' +
         Lib.monthGrid(first).map(function (d) {
           if (!d) return '<span></span>';
-          var cls = 'md' + (d === state.date ? ' on' : '') + (d === today ? ' today' : '') + (d < today ? ' mpast' : '');
-          return '<button class="' + cls + '" data-date="' + d + '">' + (+d.slice(8)) + '</button>';
+          var off = Lib.isWeekend(d);
+          var cls = 'md' + (d === state.date ? ' on' : '') + (d === today ? ' today' : '') + (d < today ? ' mpast' : '') + (off ? ' mwe' : '');
+          return '<button class="' + cls + '" data-date="' + d + '"' + (off ? ' disabled' : '') + '>' + (+d.slice(8)) + '</button>';
         }).join('') + '</div></div>';
     }
     $('months').innerHTML = html;
@@ -335,7 +336,7 @@
   $('cal').addEventListener('click', function (e) { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
   $('calHandle').addEventListener('click', function () { setCal(!state.calOpen); });
   $('months').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-date]'); if (!b) return;
+    var b = e.target.closest('[data-date]'); if (!b || b.disabled) return;
     var sameWeek = Lib.mondayOf(b.dataset.date) === Lib.mondayOf(state.date);
     state.date = b.dataset.date;
     setCal(false);

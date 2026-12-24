@@ -9,6 +9,9 @@ var Lib = (function () {
 
   function addDays(s, n) { var d = toUTC(s); d.setUTCDate(d.getUTCDate() + n); return fromUTC(d); }
   function mondayOf(s) { var wd = toUTC(s).getUTCDay(); return addDays(s, wd === 0 ? -6 : 1 - wd); }
+  function isWeekend(s) { var wd = toUTC(s).getUTCDay(); return wd === 0 || wd === 6; }
+  // 주말이면 다음 월요일, 평일이면 그대로
+  function workday(s) { var wd = toUTC(s).getUTCDay(); return wd === 6 ? addDays(s, 2) : wd === 0 ? addDays(s, 1) : s; }
   function weekDays(s) { var m = mondayOf(s), out = []; for (var i = 0; i < 7; i++) out.push(addDays(m, i)); return out; }
 
   // 그 달 1일로부터 n달 뒤의 1일
@@ -96,6 +99,6 @@ var Lib = (function () {
     return local.filter(function (x) { return x.date < from || x.date > to || listedIds.indexOf(x.id) >= 0; });
   }
 
-  return { ymd: ymd, addDays: addDays, mondayOf: mondayOf, weekDays: weekDays, addMonths: addMonths, monthGrid: monthGrid, hm: hm, nowSeoul: nowSeoul,
+  return { ymd: ymd, addDays: addDays, mondayOf: mondayOf, weekDays: weekDays, isWeekend: isWeekend, workday: workday, addMonths: addMonths, monthGrid: monthGrid, hm: hm, nowSeoul: nowSeoul,
     freeStarts: freeStarts, endOptions: endOptions, statusInfo: statusInfo, mergeMine: mergeMine, pruneLocal: pruneLocal, deptBookings: deptBookings };
 })();
