@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="사업부 회의실 예약">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=20261224j">
+  <link rel="stylesheet" href="style.css?v=20261224k">
 </head>
 <body>
   <header class="top">
@@ -60,7 +60,12 @@
     <form id="bookForm" method="dialog">
       <h2 id="formTitle">예약하기</h2>
       <div class="row">
-        <label class="narrow">부서 <select id="fDept" required></select></label>
+        <div class="narrow dd">
+          <span class="flabel" id="deptLabel">부서</span>
+          <button type="button" class="ddBtn" id="fDeptBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="deptLabel fDeptBtn">선택</button>
+          <div class="ddList" id="fDeptList" role="listbox" aria-labelledby="deptLabel" hidden></div>
+          <input type="hidden" id="fDept">
+        </div>
         <label>이름 <input id="fName" maxlength="20" placeholder="이름" required></label>
       </div>
       <div class="field">
@@ -100,10 +105,10 @@
   <div id="toast" role="status"></div>
 
   <!-- 배포할 때마다 ?v= 값을 바꿔야 휴대폰이 예전 파일을 쓰지 않습니다 -->
-  <script src="config.js?v=20261224j"></script>
-  <script src="gas/Logic.js?v=20261224j"></script>
-  <script src="lib.js?v=20261224j"></script>
-  <script src="api.js?v=20261224j"></script>
-  <script src="app.js?v=20261224j"></script>
+  <script src="config.js?v=20261224k"></script>
+  <script src="gas/Logic.js?v=20261224k"></script>
+  <script src="lib.js?v=20261224k"></script>
+  <script src="api.js?v=20261224k"></script>
+  <script src="app.js?v=20261224k"></script>
 </body>
 </html>

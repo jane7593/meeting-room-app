@@ -192,8 +192,7 @@ label input::placeholder { color: var(--faint); }
 .chip.on { background: var(--grad); color: #fff; box-shadow: 0 6px 14px rgba(123, 140, 247, .3); }
 
 /* 부서·회의 목적·시작·종료: 값 가운데 정렬 */
-#fDept, #fStart, #fEnd { text-align: center; text-align-last: center; padding-left: 10px; }
-#fDept { padding-left: 0; padding-right: 46px; }
+#fStart, #fEnd { text-align: center; text-align-last: center; padding-left: 10px; }
 #fPurposeChips { justify-content: center; }
 
 /* 회의 목적별 파스텔 (선택 전: 연한 바탕 / 선택: 그라데이션) */
@@ -205,3 +204,15 @@ label input::placeholder { color: var(--faint); }
 .chip.on[data-purpose="외부 미팅"] { background: linear-gradient(135deg, #6fcdc4, #7fb4f2); color: #fff; box-shadow: 0 6px 14px rgba(111, 205, 196, .35); }
 .chip.on[data-purpose="세미나"]   { background: linear-gradient(135deg, #b68cf2, #e59ad0); color: #fff; box-shadow: 0 6px 14px rgba(182, 140, 242, .35); }
 .chip.on[data-purpose="기타"]     { background: linear-gradient(135deg, #7fb4f2, #9aa6f5); color: #fff; box-shadow: 0 6px 14px rgba(127, 180, 242, .35); }
+
+/* 부서 드롭다운 (직접 만든 목록) */
+.row > .narrow.dd { position: relative; flex: 0 0 40%; min-width: 0; margin-bottom: 12px; }
+.ddBtn { position: relative; display: block; width: 100%; margin-top: 6px; padding: 12px 30px; border: 0; border-radius: 14px;
+  background: var(--field); font-size: 16px; font-weight: 500; color: var(--ink); text-align: center; }
+.ddBtn::after { content: ""; position: absolute; right: 14px; top: 50%; width: 6px; height: 6px; margin-top: -5px;
+  border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); }
+.ddBtn.placeholder { color: var(--muted); }
+.ddList { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 4px); padding: 6px; border-radius: 16px;
+  background: #fff; box-shadow: 0 12px 30px rgba(96, 88, 180, .2); }
+.ddItem { display: block; width: 100%; padding: 11px 0; border: 0; border-radius: 10px; background: none; font-size: 16px; font-weight: 500; color: var(--ink); text-align: center; }
+.ddItem:hover, .ddItem.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }

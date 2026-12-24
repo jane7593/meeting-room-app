@@ -127,8 +127,7 @@
     var it = ctx.item, p = profile();
     var known = it && mineLocal().find(function (x) { return x.id === it.id; });
     $('formTitle').textContent = (it ? '예약 수정 · ' : '') + roomName(ctx.room) + ' · ' + dateLabel(ctx.date);
-    $('fDept').innerHTML = opts(DEPTS, '선택');
-    $('fDept').value = it ? it.dept : (DEPTS.indexOf(p.dept) >= 0 ? p.dept : '');
+    setDept(it ? it.dept : (DEPTS.indexOf(p.dept) >= 0 ? p.dept : ''));
     $('fName').value = it ? it.name : p.name;
     setPurpose(it && it.purpose ? it.purpose : PURPOSES[0]);
     $('fTitle').value = it ? it.title : '';
@@ -141,6 +140,21 @@
     $('fStart').value = String(start);
     fillEnd(it ? it.end : start + 60);
     $('formDlg').showModal();
+  }
+
+  // 부서 선택 (직접 만든 드롭다운: 펼친 목록도 가운데 정렬)
+  function setDept(v) {
+    $('fDept').value = v;
+    $('fDeptBtn').textContent = v || '선택';
+    $('fDeptBtn').classList.toggle('placeholder', !v);
+    $('fDeptList').innerHTML = DEPTS.map(function (d) {
+      return '<button type="button" role="option" aria-selected="' + (d === v) + '" class="ddItem' + (d === v ? ' on' : '') + '" data-dept="' + esc(d) + '">' + esc(d) + '</button>';
+    }).join('');
+    toggleDept(false);
+  }
+  function toggleDept(open) {
+    $('fDeptList').hidden = !open;
+    $('fDeptBtn').setAttribute('aria-expanded', String(open));
   }
 
   function setPurpose(v) {
@@ -167,6 +181,7 @@
   function submitBooking(ev) {
     ev.preventDefault();
     if (state.busy || !form) return;
+    if (!$('fDept').value) { toast('부서를 선택하세요'); toggleDept(true); return; }
     var b = { start: +$('fStart').value, end: +$('fEnd').value, dept: $('fDept').value, name: $('fName').value,
       purpose: $('fPurpose').value, title: $('fTitle').value, pin: $('fPin').value };
     var call = form.item
@@ -319,6 +334,14 @@
     var y = e.clientY - $('timeline').getBoundingClientRect().top;
     var m = OPEN + Math.floor(y / PX / 30) * 30;
     openForm(m);
+  });
+  $('fDeptBtn').addEventListener('click', function () { toggleDept($('fDeptList').hidden); });
+  $('fDeptList').addEventListener('click', function (e) {
+    var it = e.target.closest('[data-dept]'); if (it) { setDept(it.dataset.dept); $('fDeptBtn').focus(); }
+  });
+  $('formDlg').addEventListener('click', function (e) { if (!e.target.closest('.dd')) toggleDept(false); });
+  $('formDlg').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('fDeptList').hidden) { e.preventDefault(); toggleDept(false); $('fDeptBtn').focus(); }
   });
   $('fPurposeChips').addEventListener('click', function (e) {
     var c = e.target.closest('[data-purpose]'); if (c) setPurpose(c.dataset.purpose);
