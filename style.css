@@ -236,3 +236,13 @@ label input::placeholder { color: var(--faint); }
 .wdh span:first-child, .mgrid > .md:nth-child(7n+1) { color: #e0828f; }
 .wdh span:last-child, .mgrid > .md:nth-child(7n) { color: #7c9fe0; }
 .mgrid > .md.mwe { opacity: .5; }
+
+/* 블록 안: 왼쪽 위 시간, 오른쪽 위 예약자, 가운데 세부사항(없으면 회의 목적) */
+.block { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; column-gap: 8px; }
+.block .bt { grid-row: 1; grid-column: 1; }
+.block .bn { grid-row: 1; grid-column: 3; font-weight: 650; white-space: nowrap; }
+.block .bl { grid-row: 2; grid-column: 1 / -1; align-self: center; text-align: center; font-weight: 650;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: -10px; }
+.block.short { grid-template-rows: 1fr; align-items: center; padding-top: 0; padding-bottom: 0; }
+.block.short .bl { grid-row: 1; grid-column: 2; margin-top: 0; }
+.block.tiny { font-size: 11px; line-height: 1; border-width: 1px; border-radius: 6px; }

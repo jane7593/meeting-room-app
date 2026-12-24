@@ -153,3 +153,10 @@ test('주별로 나누기: 범위 안 모든 월요일 키, 빈 주는 빈 배�
   assert.deepEqual(g['2026-12-21'], []);
   assert.deepEqual(g['2026-12-28'].map(x => x.id), ['b', 'c']);
 });
+
+test('블록 가운데 글자: 세부사항, 없으면 회의 목적', () => {
+  assert.equal(Lib.blockLabel({ purpose: '부서 회의', title: '부서장 면담' }), '부서장 면담');
+  assert.equal(Lib.blockLabel({ purpose: '외부 미팅', title: '  ' }), '외부 미팅');
+  assert.equal(Lib.blockLabel({ purpose: '세미나', title: '' }), '세미나');
+  assert.equal(Lib.blockLabel({ purpose: '', title: '' }), '');
+});

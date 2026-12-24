@@ -97,6 +97,9 @@ var Lib = (function () {
     return out;
   }
 
+  // 시간표 블록 가운데 글자: 세부사항, 없으면 회의 목적
+  function blockLabel(b) { var t = String(b.title || '').trim(); return t || b.purpose || ''; }
+
   // 같은 부서의 오늘 이후 예약 (시간순)
   function deptBookings(items, dept, today) {
     if (!dept) return [];
@@ -108,5 +111,5 @@ var Lib = (function () {
   }
 
   return { ymd: ymd, addDays: addDays, mondayOf: mondayOf, weekDays: weekDays, isWeekend: isWeekend, workday: workday, addMonths: addMonths, monthGrid: monthGrid, hm: hm, nowSeoul: nowSeoul,
-    freeStarts: freeStarts, endOptions: endOptions, statusInfo: statusInfo, mergeMine: mergeMine, pruneLocal: pruneLocal, deptBookings: deptBookings, groupByWeek: groupByWeek };
+    freeStarts: freeStarts, endOptions: endOptions, statusInfo: statusInfo, mergeMine: mergeMine, pruneLocal: pruneLocal, deptBookings: deptBookings, groupByWeek: groupByWeek, blockLabel: blockLabel };
 })();

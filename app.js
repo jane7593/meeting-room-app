@@ -112,9 +112,10 @@
     html += '<div class="lunchband" style="top:' + (LUNCH[0] - OPEN) * PX + 'px;height:' + (LUNCH[1] - LUNCH[0]) * PX + 'px">점심 시간</div>';
     var mineIds = mineLocal().map(function (x) { return x.id; });
     roomDay().forEach(function (b) {
-      html += '<button class="block' + deptClass(b) + (mineIds.indexOf(b.id) >= 0 ? ' mine' : '') + '" data-id="' + esc(b.id) + '" style="top:' +
-        (b.start - OPEN) * PX + 'px;height:' + Math.max((b.end - b.start) * PX - 2, 16) + 'px"><b>' + Lib.hm(b.start) + '–' + Lib.hm(b.end) +
-        '</b> · ' + esc(purposeText(b)) + ' · ' + esc(whoText(b)) + '</button>';
+      var h = Math.max((b.end - b.start) * PX - 2, 16);
+      html += '<button class="block' + deptClass(b) + (mineIds.indexOf(b.id) >= 0 ? ' mine' : '') + (h < 44 ? ' short' : '') + (h < 26 ? ' tiny' : '') + '" data-id="' + esc(b.id) + '" style="top:' +
+        (b.start - OPEN) * PX + 'px;height:' + h + 'px"><b class="bt">' + Lib.hm(b.start) + '–' + Lib.hm(b.end) +
+        '</b><span class="bn">' + esc(b.name) + '</span><span class="bl">' + esc(Lib.blockLabel(b)) + '</span></button>';
     });
     tl.innerHTML = html;
   }
