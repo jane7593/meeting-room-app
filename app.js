@@ -16,6 +16,8 @@
     items: [],       // 현재 주의 예약 (전체 회의실)
     todayItems: [],  // 오늘 예약 (상태 문구용)
     calOpen: false,
+    mineView: 'me',  // 예약 탭: 'me' 내 예약 / 'dept' 우리 부서
+    deptItems: null, // 우리 부서 목록용 예약 (불러오기 전 null)
     busy: false,
   };
 
@@ -195,7 +197,7 @@
       store.set('mr.profile', { dept: b.dept, name: b.name.trim(), pin: b.pin });
       $('formDlg').close();
       toast(form.item ? '수정되었습니다' : (r.items && r.items.length > 1 ? r.items.length + '건 예약되었습니다' : '예약되었습니다'));
-      loadWeek(); if (state.tab === 'mine') renderMine();
+      loadWeek(); if (state.tab === 'mine') refreshMine();
     });
   }
 
@@ -226,12 +228,17 @@
     doCancel(cancelTarget, $('cPin').value).then(function (done) {
       if (!done) return;
       $('infoDlg').close();
-      loadWeek(); if (state.tab === 'mine') renderMine();
+      loadWeek(); if (state.tab === 'mine') refreshMine();
     });
   }
 
   // ---------- 내 예약 ----------
   function renderMine() {
+    document.querySelectorAll('[data-mineview]').forEach(function (b) {
+      var on = b.dataset.mineview === state.mineView;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
+    });
+    if (state.mineView === 'dept') { renderDept(); return; }
     var today = Lib.nowSeoul().date;
     var list = Lib.mergeMine(mineLocal(), [], today);
     $('mineList').innerHTML = list.length ? list.map(function (x) {
@@ -241,7 +248,28 @@
     }).join('') : '<p class="empty">예정된 내 예약이 없습니다</p>';
   }
 
+  function renderDept() {
+    var dept = profile().dept;
+    if (!dept) { $('mineList').innerHTML = '<p class="empty">예약할 때 부서를 고르면 우리 부서 예약이 여기에 보입니다</p>'; return; }
+    if (!state.deptItems) { $('mineList').innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
+    var list = Lib.deptBookings(state.deptItems, dept, Lib.nowSeoul().date);
+    $('mineList').innerHTML = '<p class="seghead">' + esc(dept) + ' 예약 ' + list.length + '건</p>' + (list.length ? list.map(function (x) {
+      return '<div class="card"><div><div class="when">' + dateLabel(x.date) + ' ' + Lib.hm(x.start) + '–' + Lib.hm(x.end) +
+        '</div><div class="what">' + esc(roomName(x.room)) + ' · ' + esc(purposeText(x)) + ' · ' + esc(whoText(x)) + '</div></div></div>';
+    }).join('') : '<p class="empty">예정된 ' + esc(dept) + ' 예약이 없습니다</p>');
+  }
+
+  function loadDept() {
+    var today = Lib.nowSeoul().date;
+    Api.list(today, bookingRange(today).max).then(function (r) {
+      if (!r.ok) { toast(r.error); return; }
+      state.deptItems = r.items;
+      if (state.tab === 'mine' && state.mineView === 'dept') renderMine();
+    });
+  }
+
   function refreshMine() {
+    if (state.mineView === 'dept') { state.deptItems = null; renderMine(); loadDept(); return; }
     renderMine();
     var today = Lib.nowSeoul().date;
     var future = Lib.mergeMine(mineLocal(), [], today);
@@ -334,6 +362,11 @@
     var y = e.clientY - $('timeline').getBoundingClientRect().top;
     var m = OPEN + Math.floor(y / PX / 30) * 30;
     openForm(m);
+  });
+  document.querySelector('.seg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mineview]'); if (!b || b.dataset.mineview === state.mineView) return;
+    state.mineView = b.dataset.mineview;
+    refreshMine();
   });
   $('fDeptBtn').addEventListener('click', function () { toggleDept($('fDeptList').hidden); });
   $('fDeptList').addEventListener('click', function (e) {

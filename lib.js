@@ -86,10 +86,16 @@ var Lib = (function () {
     return Object.keys(map).map(function (k) { return map[k]; }).sort(byTime);
   }
 
+  // 같은 부서의 오늘 이후 예약 (시간순)
+  function deptBookings(items, dept, today) {
+    if (!dept) return [];
+    return items.filter(function (x) { return x.dept === dept && x.date >= today; }).sort(byTime);
+  }
+
   function pruneLocal(local, listedIds, from, to) {
     return local.filter(function (x) { return x.date < from || x.date > to || listedIds.indexOf(x.id) >= 0; });
   }
 
   return { ymd: ymd, addDays: addDays, mondayOf: mondayOf, weekDays: weekDays, addMonths: addMonths, monthGrid: monthGrid, hm: hm, nowSeoul: nowSeoul,
-    freeStarts: freeStarts, endOptions: endOptions, statusInfo: statusInfo, mergeMine: mergeMine, pruneLocal: pruneLocal };
+    freeStarts: freeStarts, endOptions: endOptions, statusInfo: statusInfo, mergeMine: mergeMine, pruneLocal: pruneLocal, deptBookings: deptBookings };
 })();
