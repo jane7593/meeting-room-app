@@ -121,10 +121,9 @@
     var known = it && mineLocal().find(function (x) { return x.id === it.id; });
     $('formTitle').textContent = (it ? '예약 수정 · ' : '') + roomName(ctx.room) + ' · ' + dateLabel(ctx.date);
     $('fDept').innerHTML = opts(DEPTS, '선택');
-    $('fPurpose').innerHTML = opts(PURPOSES);
     $('fDept').value = it ? it.dept : (DEPTS.indexOf(p.dept) >= 0 ? p.dept : '');
     $('fName').value = it ? it.name : p.name;
-    $('fPurpose').value = it && it.purpose ? it.purpose : PURPOSES[0];
+    setPurpose(it && it.purpose ? it.purpose : PURPOSES[0]);
     $('fTitle').value = it ? it.title : '';
     $('fPin').value = it ? (known ? known.pin : '') : p.pin;
     $('pinLabel').textContent = it ? '예약할 때 정한 숫자 4자리' : '취소용 숫자 4자리';
@@ -135,6 +134,14 @@
     $('fStart').value = String(start);
     fillEnd(it ? it.end : start + 60);
     $('formDlg').showModal();
+  }
+
+  function setPurpose(v) {
+    $('fPurpose').value = v;
+    $('fPurposeChips').innerHTML = PURPOSES.map(function (p) {
+      var on = p === v;
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-purpose="' + esc(p) + '">' + esc(p) + '</button>';
+    }).join('');
   }
 
   function fillEnd(prefer) {
@@ -305,6 +312,9 @@
     var y = e.clientY - $('timeline').getBoundingClientRect().top;
     var m = OPEN + Math.floor(y / PX / STEP) * STEP;
     openForm(m);
+  });
+  $('fPurposeChips').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-purpose]'); if (c) setPurpose(c.dataset.purpose);
   });
   $('fStart').addEventListener('change', function () { fillEnd(+$('fStart').value + 60); });
   $('bookForm').addEventListener('submit', submitBooking);
