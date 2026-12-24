@@ -227,7 +227,7 @@
   function openInfo(item) {
     cancelTarget = item;
     $('infoTitle').textContent = purposeText(item);
-    $('infoBody').textContent = roomName(item.room) + ' · ' + dateLabel(item.date) + ' ' + Lib.hm(item.start) + '–' + Lib.hm(item.end) + ' · ' + whoText(item);
+    $('infoBody').textContent = roomName(item.room) + ' · ' + dateLabel(item.date) + ' ' + Lib.hm(item.start) + '–' + Lib.hm(item.end) + ' · ' + item.name;
     var known = mineLocal().find(function (x) { return x.id === item.id; });
     $('cPin').value = known && known.pin ? known.pin : '';
     $('infoDlg').showModal();
