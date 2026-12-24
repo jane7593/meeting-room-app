@@ -121,6 +121,7 @@ main { max-width: 560px; margin: 0 auto; padding: 8px 16px calc(env(safe-area-in
 .block.dept1 { background: #dcf2d8; border-left-color: #6fb36a; } /* 퇴직 - 연두 */
 .block.dept2 { background: #dbeafe; border-left-color: #5b8def; } /* 솔루션 - 하늘 */
 .block.dept3 { background: #ece4fb; border-left-color: #9b7fe0; } /* 변액운용 - 연보라 */
+.block.dept4 { background: #f6ecd4; border-left-color: #c9a45c; } /* 사업부 - 연한 골드 */
 
 /* 예약하기 + 버튼 */
 .fab {

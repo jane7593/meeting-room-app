@@ -68,7 +68,7 @@ test('부서와 회의 목적은 정해진 값만', () => {
   assert.equal(v({ dept: '' }), '부서를 선택하세요');
   assert.equal(v({ dept: '영업' }), '부서를 선택하세요');
   assert.equal(v({ purpose: '' }), '회의 목적을 선택하세요');
-  for (const d of ['지원P', '퇴직', '솔루션', '변액운용']) assert.equal(v({ dept: d }), null);
+  for (const d of ['지원P', '퇴직', '솔루션', '변액운용', '사업부']) assert.equal(v({ dept: d }), null);
   for (const p of ['부서 회의', '외부 미팅', '세미나', '기타']) assert.equal(v({ purpose: p, title: '' }), null);
 });
 
