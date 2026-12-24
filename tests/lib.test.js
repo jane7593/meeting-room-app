@@ -98,15 +98,20 @@ test('지금 상태: 비어 있음 / 사용 중 / 점심 시간과 다시 비는
   assert.deepEqual(arr(Lib.statusInfo(late, 1150)), { kind: 'busy', main: '지금 사용 중', sub: '오늘은 더 이상 비지 않습니다' });
 });
 
-test('달력 칸: 월요일 시작, 앞쪽 빈칸은 null', () => {
-  const g = arr(Lib.monthGrid('2026-12-24'));   // 2026-12-01은 화요일
+test('달력 칸: 일요일 시작, 앞쪽 빈칸은 null', () => {
+  // 일요일 시작
+  const g = arr(Lib.monthGrid('2026-12-24'));   // 2026-12-01은 화요일 → 앞에 일·월 빈칸 2개
   assert.equal(g[0], null);
-  assert.equal(g[1], '2026-12-01');
+  assert.equal(g[1], null);
+  assert.equal(g[2], '2026-12-01');
   assert.equal(g[g.length - 1], '2026-12-31');
-  assert.equal(g.length, 1 + 31);
-  const f = arr(Lib.monthGrid('2027-02-10'));   // 2027-02-01은 월요일
-  assert.equal(f[0], '2027-02-01');
-  assert.equal(f.length, 28);
+  assert.equal(g.length, 2 + 31);
+  const f = arr(Lib.monthGrid('2027-02-10'));   // 2027-02-01은 월요일 → 빈칸 1개
+  assert.equal(f[0], null);
+  assert.equal(f[1], '2027-02-01');
+  assert.equal(f.length, 1 + 28);
+  const a = arr(Lib.monthGrid('2027-08-10'));   // 2027-08-01은 일요일 → 빈칸 없음
+  assert.equal(a[0], '2027-08-01');
 });
 
 test('달 이동', () => {

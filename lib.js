@@ -19,10 +19,10 @@ var Lib = (function () {
     var d = toUTC(s); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); return fromUTC(d);
   }
 
-  // 그 달의 달력 칸 (월요일 시작, 1일 앞 빈칸은 null)
+  // 그 달의 달력 칸 (일요일 시작, 1일 앞 빈칸은 null)
   function monthGrid(s) {
     var first = addMonths(s, 0), d = toUTC(first), m = d.getUTCMonth(), out = [];
-    var lead = (d.getUTCDay() + 6) % 7;
+    var lead = d.getUTCDay();
     for (var i = 0; i < lead; i++) out.push(null);
     while (d.getUTCMonth() === m) { out.push(fromUTC(d)); d.setUTCDate(d.getUTCDate() + 1); }
     return out;
