@@ -11,7 +11,8 @@ function fakes() {
     return {
       rows,
       appendRow: (r) => rows.push(r.slice()),
-      getDataRange: () => ({ getValues: () => rows.map(r => r.slice()) }),
+      // 실제 시트처럼 맨 앞 ' 는 값을 읽을 때 빠진다
+      getDataRange: () => ({ getValues: () => rows.map(r => r.map(v => (typeof v === 'string' && v[0] === "'" ? v.slice(1) : v))) }),
       deleteRow: (i) => rows.splice(i - 1, 1),
       getRange: () => ({ setNumberFormat() { return this; } }),
       setFrozenRows() {},
@@ -120,4 +121,14 @@ test('잘못된 요청', () => {
   const { post, get } = server();
   assert.deepEqual(post({ action: 'hack' }), { ok: false, error: '잘못된 요청입니다' });
   assert.deepEqual(get({}), { ok: false, error: '잘못된 요청입니다' });
+});
+
+test('수식으로 해석될 수 있는 글자는 시트에 텍스트로 저장한다', () => {
+  const { post, get, f } = server();
+  post(booking({ title: '-주간회의', name: '=홍길동' }));
+  const row = f.sheets.reservations.rows[1];
+  assert.equal(row[5], "'-주간회의");
+  assert.equal(row[6], "'=홍길동");
+  const item = get({ action: 'list', from: '2099-01-05', to: '2099-01-05' }).items[0];
+  assert.equal(item.title, '-주간회의');
 });

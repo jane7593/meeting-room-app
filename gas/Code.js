@@ -37,7 +37,7 @@ function create_(b) {
       title: String(b.title || '').trim().slice(0, 100), name: String(b.name).trim(),
       pinHash: hashPin(String(b.pin)), createdAt: new Date().toISOString(),
     };
-    sheet_().appendRow(HEADER.map(function (k) { return row[k]; }));
+    sheet_().appendRow(HEADER.map(function (k) { return k === 'title' || k === 'name' ? asText_(row[k]) : row[k]; }));
     return { ok: true, item: publicView(row) };
   } finally {
     lock.releaseLock();
@@ -69,6 +69,11 @@ function mine_(name, pin) {
     .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.start - b.start; })
     .map(publicView);
   return { ok: true, items: items };
+}
+
+// =, +, -, @ 로 시작하면 시트가 수식으로 해석하므로 ' 를 붙여 텍스트로 저장
+function asText_(s) {
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
 function hashPin(pin) {
