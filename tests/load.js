@@ -1,4 +1,4 @@
-// Apps Script(.gs) 파일들을 하나의 전역 컨텍스트에 로드한다 (Apps Script와 같은 방식).
+// Apps Script 서버 파일들을 하나의 전역 컨텍스트에 로드한다 (Apps Script와 같은 방식).
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');

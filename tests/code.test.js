@@ -46,7 +46,7 @@ function fakes() {
 
 function server() {
   const f = fakes();
-  const ctx = loadGs(['gas/Logic.gs', 'gas/Code.gs'], f);
+  const ctx = loadGs(['gas/Logic.js', 'gas/Code.js'], f);
   const post = (body) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(body) } }).text);
   const get = (params) => JSON.parse(ctx.doGet({ parameter: params }).text);
   return { f, post, get };

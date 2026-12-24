@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadGs } = require('./load');
 
-const L = loadGs(['gas/Logic.gs']);
+const L = loadGs(['gas/Logic.js']);
 const now = { date: '2026-12-24', min: 9 * 60 };
 const ok = (over = {}) => ({
   room: 'room1', date: '2026-12-25', start: 600, end: 660,
