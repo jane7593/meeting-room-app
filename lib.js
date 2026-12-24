@@ -58,14 +58,22 @@ var Lib = (function () {
     return out;
   }
 
-  // 선택한 회의실의 오늘 예약(day)과 현재 시각(분)으로 상태 문구
-  function statusText(day, nowMin) {
+  // 선택한 회의실의 오늘 예약(day)과 현재 시각(분)으로 상태 표시
+  // 반환: { kind: 'free'|'busy'|'lunch', main, sub }
+  function statusInfo(day, nowMin) {
+    var blocks = day.concat([{ start: LUNCH[0], end: LUNCH[1] }]);
+    var inBlock = function (t) { return blocks.find(function (b) { return b.start <= t && t < b.end; }); };
     var cur = day.find(function (b) { return b.start <= nowMin && nowMin < b.end; });
-    if (cur) return '지금 사용 중 · ' + hm(cur.end) + '까지';
-    if (LUNCH[0] <= nowMin && nowMin < LUNCH[1]) return '점심 시간 · ' + hm(LUNCH[1]) + '까지';
+    var lunch = !cur && LUNCH[0] <= nowMin && nowMin < LUNCH[1];
+    if (cur || lunch) {
+      var t = nowMin, b;
+      while ((b = inBlock(t))) t = b.end; // 이어진 예약·점심 시간을 건너뛰어 실제로 비는 시각
+      return { kind: cur ? 'busy' : 'lunch', main: cur ? '지금 사용 중' : '점심 시간',
+        sub: t >= CLOSE ? '오늘은 더 이상 비지 않습니다' : hm(t) + '부터 가능' };
+    }
     var next = day.filter(function (b) { return b.start > nowMin; })
       .sort(function (a, b) { return a.start - b.start; })[0];
-    return '지금 비어 있음' + (next ? ' · ' + hm(next.start) + '부터 예약' : '');
+    return { kind: 'free', main: '지금 비어 있음', sub: next ? hm(next.start) + '부터 예약' : '' };
   }
 
   function byTime(a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.start - b.start; }
@@ -81,5 +89,5 @@ var Lib = (function () {
   }
 
   return { ymd: ymd, addDays: addDays, mondayOf: mondayOf, weekDays: weekDays, addMonths: addMonths, monthGrid: monthGrid, hm: hm, nowSeoul: nowSeoul,
-    freeStarts: freeStarts, endOptions: endOptions, statusText: statusText, mergeMine: mergeMine, pruneLocal: pruneLocal };
+    freeStarts: freeStarts, endOptions: endOptions, statusInfo: statusInfo, mergeMine: mergeMine, pruneLocal: pruneLocal };
 })();

@@ -75,17 +75,22 @@ test('점심 시간은 빈 시작 시간과 종료 선택지에서 빠진다', (
   assert.deepEqual(arr(Lib.endOptions([], 690)), [700, 710, 720]);
 });
 
-test('지금 상태 문구', () => {
+test('지금 상태: 비어 있음 / 사용 중 / 점심 시간과 다시 비는 시각', () => {
   const day = [
     { start: 600, end: 660 },
+    { start: 660, end: 690 },   // 이어진 예약
+    { start: 690, end: 720 },   // 점심 직전까지 이어짐
     { start: 900, end: 960 },
   ];
-  assert.equal(Lib.statusText(day, 540), '지금 비어 있음 · 10:00부터 예약');
-  assert.equal(Lib.statusText(day, 600), '지금 사용 중 · 11:00까지');
-  assert.equal(Lib.statusText(day, 659), '지금 사용 중 · 11:00까지');
-  assert.equal(Lib.statusText(day, 730), '점심 시간 · 13:00까지');
-  assert.equal(Lib.statusText(day, 800), '지금 비어 있음 · 15:00부터 예약');
-  assert.equal(Lib.statusText(day, 1000), '지금 비어 있음');
+  const st = (m) => arr(Lib.statusInfo(day, m));
+  assert.deepEqual(st(540), { kind: 'free', main: '지금 비어 있음', sub: '10:00부터 예약' });
+  assert.deepEqual(st(600), { kind: 'busy', main: '지금 사용 중', sub: '13:00부터 가능' });
+  assert.deepEqual(st(730), { kind: 'lunch', main: '점심 시간', sub: '13:00부터 가능' });
+  assert.deepEqual(st(800), { kind: 'free', main: '지금 비어 있음', sub: '15:00부터 예약' });
+  assert.deepEqual(st(920), { kind: 'busy', main: '지금 사용 중', sub: '16:00부터 가능' });
+  assert.deepEqual(st(1000), { kind: 'free', main: '지금 비어 있음', sub: '' });
+  const late = [{ start: 1140, end: 1200 }];
+  assert.deepEqual(arr(Lib.statusInfo(late, 1150)), { kind: 'busy', main: '지금 사용 중', sub: '오늘은 더 이상 비지 않습니다' });
 });
 
 test('달력 칸: 월요일 시작, 앞쪽 빈칸은 null', () => {

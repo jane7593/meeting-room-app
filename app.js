@@ -70,9 +70,11 @@
     $('monthLabel').textContent = ymdLabel(state.date);
     var now = Lib.nowSeoul();
     var todayRoom = state.todayItems.filter(function (b) { return b.room === state.room; });
-    var st = Lib.statusText(todayRoom, now.min);
-    $('statusText').textContent = st;
-    $('status').className = 'status' + (st.indexOf('사용 중') >= 0 ? ' busy' : st.indexOf('점심') >= 0 ? ' lunch' : '');
+    var st = Lib.statusInfo(todayRoom, now.min);
+    $('statusMain').textContent = st.main;
+    $('statusSub').textContent = st.sub;
+    $('statusSub').hidden = !st.sub;
+    $('status').className = 'status ' + st.kind;
     if (state.calOpen) renderMonths();
     $('newBtn').disabled = Lib.freeStarts(roomDay(), state.date, now).length === 0;
 
