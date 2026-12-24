@@ -11,14 +11,13 @@
 
   var state = {
     tab: 'status',
-    room: store.get('mr.room', ROOMS[0].id),
+    room: ROOMS[0].id, // 항상 대회의실로 시작
     date: Lib.nowSeoul().date,
     items: [],       // 현재 주의 예약 (전체 회의실)
     todayItems: [],  // 오늘 예약 (상태 문구용)
     calOpen: false,
     busy: false,
   };
-  if (!ROOMS.some(function (r) { return r.id === state.room; })) state.room = ROOMS[0].id;
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function roomName(id) { var r = ROOMS.find(function (x) { return x.id === id; }); return r ? r.name : id; }
@@ -53,9 +52,10 @@
   }
 
   function renderStatus() {
-    $('rooms').innerHTML = ROOMS.map(function (r) {
-      return '<button class="room' + (r.id === state.room ? ' on' : '') + '" data-room="' + r.id + '">' + esc(r.name) + '</button>';
-    }).join('');
+    var other = ROOMS.find(function (r) { return r.id !== state.room; });
+    $('roomBtn').textContent = roomName(state.room) + ' ⇄';
+    $('roomBtn').setAttribute('aria-label', other.name + '로 바꾸기');
+    document.body.classList.toggle('small-room', state.room !== ROOMS[0].id);
 
     var today = Lib.nowSeoul().date;
     $('days').innerHTML = Lib.weekDays(state.date).map(function (d) {
@@ -251,14 +251,13 @@
   }
 
   document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
-  $('rooms').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-room]'); if (!b) return;
-    state.room = b.dataset.room; store.set('mr.room', state.room); renderStatus();
+  $('roomBtn').addEventListener('click', function () {
+    state.room = ROOMS.find(function (r) { return r.id !== state.room; }).id;
+    renderStatus();
   });
   $('days').addEventListener('click', function (e) { var b = e.target.closest('[data-date]'); if (b) { state.date = b.dataset.date; renderStatus(); } });
   $('prevWeek').addEventListener('click', function () { state.date = Lib.addDays(state.date, -7); loadWeek(); });
   $('nextWeek').addEventListener('click', function () { state.date = Lib.addDays(state.date, 7); loadWeek(); });
-  $('todayBtn').addEventListener('click', function () { state.date = Lib.nowSeoul().date; loadWeek(); });
   $('newBtn').addEventListener('click', function () { openForm(-1); });
   $('timeline').addEventListener('click', function (e) {
     var blk = e.target.closest('[data-id]');
