@@ -280,7 +280,7 @@
     var list = Lib.deptBookings(state.deptItems, dept, Lib.nowSeoul().date);
     $('mineList').innerHTML = picker + '<p class="seghead">' + esc(dept) + ' 예약 ' + list.length + '건</p>' + (list.length ? list.map(function (x) {
       return '<div class="card"><div><div class="when">' + dateLabel(x.date) + ' ' + Lib.hm(x.start) + '–' + Lib.hm(x.end) +
-        '</div><div class="what">' + esc(roomName(x.room)) + ' · ' + esc(purposeText(x)) + ' · ' + esc(whoText(x)) + '</div></div></div>';
+        '</div><div class="what">' + esc(roomName(x.room)) + ' · ' + esc(purposeText(x)) + ' · ' + esc(x.name) + '</div></div></div>';
     }).join('') : '<p class="empty">예정된 ' + esc(dept) + ' 예약이 없습니다</p>');
   }
 
