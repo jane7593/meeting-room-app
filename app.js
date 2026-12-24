@@ -25,7 +25,7 @@
   function mineLocal() { return store.get('mr.mine', []); }
   function profile() { return store.get('mr.profile', { dept: '', name: '', pin: '' }); }
   function purposeText(b) { return b.purpose ? b.purpose + (b.title ? ' · ' + b.title : '') : (b.title || '(내용 없음)'); }
-  function whoText(b) { return (b.dept ? b.dept + ' ' : '') + b.name; }
+  function whoText(b) { return 'by ' + (b.dept ? b.dept + ' ' : '') + b.name; }
   function deptClass(b) { var i = DEPTS.indexOf(b.dept); return i >= 0 ? ' dept' + i : ''; }
   function opts(list, blank) { return (blank ? '<option value="">' + blank + '</option>' : '') + list.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); }
   function ymdLabel(s) { var p = s.split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
