@@ -40,17 +40,36 @@
   }
 
   // ---------- 현황 ----------
+  // 주별 예약 캐시 { 월요일: [예약…] }. 앱을 열면 지난번 내용을 먼저 보여 주고 뒤에서 최신으로 바꾼다.
+  var weekCache = store.get('mr.weeks', {});
+
+  // 캐시에 있는 주를 화면에 적용. 현재 주가 캐시에 있으면 true
+  function applyCache() {
+    var mon = Lib.mondayOf(state.date), today = Lib.nowSeoul().date, tw = weekCache[Lib.mondayOf(today)];
+    if (!weekCache[mon]) return false;
+    state.items = weekCache[mon];
+    if (tw) state.todayItems = tw.filter(function (b) { return b.date === today; });
+    return true;
+  }
+
   function loadWeek() {
-    var days = Lib.weekDays(state.date), from = days[0], to = days[6];
-    var today = Lib.nowSeoul().date, inWeek = today >= from && today <= to;
-    return Promise.all([Api.list(from, to), inWeek ? null : Api.list(today, today)]).then(function (rs) {
+    if (applyCache()) renderStatus();
+    // 지난주·이번 주·다음 주를 한 번에 받아 둔다
+    var mon = Lib.mondayOf(state.date), from = Lib.addDays(mon, -7), to = Lib.addDays(mon, 13);
+    var today = Lib.nowSeoul().date, inRange = today >= from && today <= to;
+    return Promise.all([Api.list(from, to), inRange ? null : Api.list(today, today)]).then(function (rs) {
       var r = rs[0];
       if (!r.ok) { toast(r.error); return; }
-      state.items = r.items;
-      state.todayItems = inWeek ? r.items.filter(function (b) { return b.date === today; }) : (rs[1] && rs[1].ok ? rs[1].items : []);
+      var groups = Lib.groupByWeek(r.items, from, to);
+      Object.keys(groups).forEach(function (k) { weekCache[k] = groups[k]; });
+      if (!inRange && rs[1] && rs[1].ok) weekCache[Lib.mondayOf(today)] = null; // 오늘이 범위 밖이면 오늘 목록만 따로
+      // 캐시는 지금 보는 주 앞뒤 8주까지만 보관
+      Object.keys(weekCache).forEach(function (k) { if (k < Lib.addDays(mon, -56) || k > Lib.addDays(mon, 56) || !weekCache[k]) delete weekCache[k]; });
+      store.set('mr.weeks', weekCache);
+      if (!inRange && rs[1] && rs[1].ok) state.todayItems = rs[1].items;
       var ids = r.items.map(function (x) { return x.id; });
       store.set('mr.mine', Lib.pruneLocal(mineLocal(), ids, from, to));
-      renderStatus();
+      if (applyCache()) renderStatus();
     });
   }
 

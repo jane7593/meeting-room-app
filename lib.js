@@ -89,6 +89,14 @@ var Lib = (function () {
     return Object.keys(map).map(function (k) { return map[k]; }).sort(byTime);
   }
 
+  // from~to 사이 주(월요일 키)별로 예약 나누기. 예약 없는 주도 빈 배열로 포함
+  function groupByWeek(items, from, to) {
+    var out = {};
+    for (var m = mondayOf(from); m <= to; m = addDays(m, 7)) out[m] = [];
+    items.forEach(function (x) { var k = mondayOf(x.date); if (out[k]) out[k].push(x); });
+    return out;
+  }
+
   // 같은 부서의 오늘 이후 예약 (시간순)
   function deptBookings(items, dept, today) {
     if (!dept) return [];
@@ -100,5 +108,5 @@ var Lib = (function () {
   }
 
   return { ymd: ymd, addDays: addDays, mondayOf: mondayOf, weekDays: weekDays, isWeekend: isWeekend, workday: workday, addMonths: addMonths, monthGrid: monthGrid, hm: hm, nowSeoul: nowSeoul,
-    freeStarts: freeStarts, endOptions: endOptions, statusInfo: statusInfo, mergeMine: mergeMine, pruneLocal: pruneLocal, deptBookings: deptBookings };
+    freeStarts: freeStarts, endOptions: endOptions, statusInfo: statusInfo, mergeMine: mergeMine, pruneLocal: pruneLocal, deptBookings: deptBookings, groupByWeek: groupByWeek };
 })();

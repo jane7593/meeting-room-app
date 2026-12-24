@@ -139,3 +139,16 @@ test('평일: 주말이면 다음 월요일로, 평일은 그대로', () => {
   assert.equal(Lib.workday('2026-12-27'), '2026-12-28');
   assert.equal(Lib.workday('2026-12-24'), '2026-12-24');
 });
+
+test('주별로 나누기: 범위 안 모든 월요일 키, 빈 주는 빈 배열', () => {
+  const items = [
+    { id: 'a', date: '2026-12-15', start: 600 },
+    { id: 'b', date: '2026-12-28', start: 600 },
+    { id: 'c', date: '2026-12-29', start: 540 },
+  ];
+  const g = JSON.parse(JSON.stringify(Lib.groupByWeek(items, '2026-12-14', '2027-01-03')));
+  assert.deepEqual(Object.keys(g).sort(), ['2026-12-14', '2026-12-21', '2026-12-28']);
+  assert.deepEqual(g['2026-12-14'].map(x => x.id), ['a']);
+  assert.deepEqual(g['2026-12-21'], []);
+  assert.deepEqual(g['2026-12-28'].map(x => x.id), ['b', 'c']);
+});
