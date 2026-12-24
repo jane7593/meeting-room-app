@@ -92,7 +92,7 @@ test('목록은 기간 밖 예약을 빼고 돌려준다', () => {
 test('같은 시간 두 번째 예약은 거부', () => {
   const { post } = server();
   post(booking());
-  assert.deepEqual(post(booking({ start: 630, end: 690 })), { ok: false, error: '이미 예약된 시간입니다' });
+  assert.deepEqual(post(booking({ start: 630, end: 690 })), { ok: false, error: '중복입니다' });
 });
 
 test('검증 오류는 메시지로 돌려준다', () => {
@@ -177,7 +177,7 @@ test('반복 예약: 하나라도 막히면 아무것도 저장하지 않고 막
   const { post, get } = server();
   post(booking({ date: '2099-01-19', name: '김철수', pin: '1111' }));
   const r = post(booking({ date: '2099-01-05', repeat: 4 }));
-  assert.deepEqual(r, { ok: false, error: '1/19: 이미 예약된 시간입니다' });
+  assert.deepEqual(r, { ok: false, error: '1/19: 중복입니다' });
   assert.equal(get({ action: 'list', from: '2099-01-01', to: '2099-02-28' }).items.length, 1);
 });
 
@@ -201,7 +201,7 @@ test('수정: 자기 자신과는 겹쳐도 되고, 다른 예약과 겹치면 �
   assert.equal(post(booking({ start: 900, end: 960, name: '김철수', pin: '1111' })).ok, true);
   const base = { action: 'update', id, pin: '1234', dept: '지원P', name: '홍길동', purpose: '부서 회의', title: '' };
   assert.equal(post({ ...base, start: 800, end: 860 }).ok, true);
-  assert.deepEqual(post({ ...base, start: 880, end: 920 }), { ok: false, error: '이미 예약된 시간입니다' });
+  assert.deepEqual(post({ ...base, start: 880, end: 920 }), { ok: false, error: '중복입니다' });
   assert.deepEqual(post({ ...base, pin: '9999', start: 780, end: 840 }), { ok: false, error: '숫자가 맞지 않습니다' });
   assert.deepEqual(post({ ...base, id: 'nope', start: 780, end: 840 }), { ok: false, error: '이미 취소된 예약입니다' });
 });

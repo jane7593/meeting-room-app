@@ -57,7 +57,7 @@ function validateBooking(b, existing, now) {
   if (PURPOSES.indexOf(b.purpose) < 0) return '회의 목적을 선택하세요';
   if (s < LUNCH[1] && LUNCH[0] < e) return '점심 시간(12:00~13:00)에는 예약할 수 없습니다';
   var me = { room: b.room, date: b.date, start: s, end: e };
-  if ((existing || []).some(function (x) { return overlaps(me, x); })) return '이미 예약된 시간입니다';
+  if ((existing || []).some(function (x) { return overlaps(me, x); })) return '중복입니다';
   return null;
 }
 

@@ -46,7 +46,7 @@ test('숫자 4자리 검사', () => {
 });
 test('겹치면 거부, 맞닿으면 허용', () => {
   const ex = [{ id: 'a', room: 'room1', date: '2026-12-25', start: 600, end: 660 }];
-  assert.equal(v({ start: 630, end: 690 }, ex), '이미 예약된 시간입니다');
+  assert.equal(v({ start: 630, end: 690 }, ex), '중복입니다');
   assert.equal(v({ start: 660, end: 720 }, ex), null);
   assert.equal(v({ room: 'room2', start: 630, end: 690 }, ex), null);
 });
