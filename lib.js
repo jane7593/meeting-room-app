@@ -36,12 +36,14 @@ var Lib = (function () {
   }
 
   // bookings: 같은 회의실의 예약들
+  var PICK = 30; // 화면에서 고르는 시간 단위(분)
+
   function freeStarts(bookings, date, now) {
     var range = bookingRange(now.date);
     if (date < range.min || date > range.max) return [];
     var day = bookings.filter(function (b) { return b.date === date; });
     var out = [];
-    for (var m = OPEN; m < CLOSE; m += STEP) {
+    for (var m = OPEN; m < CLOSE; m += PICK) {
       if (LUNCH[0] <= m && m < LUNCH[1]) continue;
       if (day.some(function (b) { return b.start <= m && m < b.end; })) continue;
       out.push(m);
@@ -54,7 +56,7 @@ var Lib = (function () {
     var limit = start < LUNCH[0] ? LUNCH[0] : CLOSE;
     bookings.forEach(function (b) { if (b.start > start && b.start < limit) limit = b.start; });
     var out = [];
-    for (var m = start + STEP; m <= limit; m += STEP) out.push(m);
+    for (var m = start + PICK; m <= limit; m += PICK) out.push(m);
     return out;
   }
 

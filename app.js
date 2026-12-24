@@ -317,7 +317,7 @@
     var blk = e.target.closest('[data-id]');
     if (blk) { var it = state.items.find(function (x) { return x.id === blk.dataset.id; }); if (it) openInfo(it); return; }
     var y = e.clientY - $('timeline').getBoundingClientRect().top;
-    var m = OPEN + Math.floor(y / PX / STEP) * STEP;
+    var m = OPEN + Math.floor(y / PX / 30) * 30;
     openForm(m);
   });
   $('fPurposeChips').addEventListener('click', function (e) {

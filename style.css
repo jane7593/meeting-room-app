@@ -174,7 +174,8 @@ label input::placeholder { color: var(--faint); }
 .row label { flex: 1; min-width: 0; }
 .row label.narrow { flex: 0 0 40%; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
-#bookForm .actions .primary { flex: 1; }
+#bookForm .actions .ghost { flex: 1; }
+#bookForm .actions .primary { flex: 1.6; }
 
 #toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 150px); z-index: 20; transform: translateX(-50%);
   max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px; background: rgba(46, 43, 85, .92); color: #fff; font-size: 14px;
@@ -192,6 +193,7 @@ label input::placeholder { color: var(--faint); }
 
 /* 부서·회의 목적·시작·종료: 값 가운데 정렬 */
 #fDept, #fStart, #fEnd { text-align: center; text-align-last: center; padding-left: 10px; }
+#fDept { padding-left: 0; padding-right: 46px; }
 #fPurposeChips { justify-content: center; }
 
 /* 회의 목적별 파스텔 (선택 전: 연한 바탕 / 선택: 그라데이션) */
