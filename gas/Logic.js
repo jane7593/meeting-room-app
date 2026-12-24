@@ -7,6 +7,8 @@ var OPEN = 8 * 60;   // 08:00
 var CLOSE = 20 * 60; // 20:00
 var STEP = 10;       // 분
 var LUNCH = [12 * 60, 13 * 60]; // 점심 시간 12:00~13:00 (예약 불가)
+var DEPTS = ['지원P', '퇴직', '솔루션', '운용부'];
+var PURPOSES = ['부서 회의', '외부 미팅', '세미나', '기타'];
 
 function overlaps(a, b) {
   return a.room === b.room && a.date === b.date && a.start < b.end && b.start < a.end;
@@ -25,6 +27,8 @@ function validateBooking(b, existing, now) {
   if (!name) return '예약자를 입력하세요';
   if (name.length > 20) return '예약자는 20자 이내로 입력하세요';
   if (!/^[0-9]{4}$/.test(String(b.pin))) return '숫자 4자리를 입력하세요';
+  if (DEPTS.indexOf(b.dept) < 0) return '부서를 선택하세요';
+  if (PURPOSES.indexOf(b.purpose) < 0) return '회의 목적을 선택하세요';
   if (s < LUNCH[1] && LUNCH[0] < e) return '점심 시간(12:00~13:00)에는 예약할 수 없습니다';
   var me = { room: b.room, date: b.date, start: s, end: e };
   if ((existing || []).some(function (x) { return overlaps(me, x); })) return '이미 예약된 시간입니다';
@@ -32,5 +36,16 @@ function validateBooking(b, existing, now) {
 }
 
 function publicView(row) {
-  return { id: row.id, room: row.room, date: row.date, start: row.start, end: row.end, title: row.title, name: row.name };
+  return { id: row.id, room: row.room, date: row.date, start: row.start, end: row.end, title: row.title, name: row.name,
+    dept: row.dept || '', purpose: row.purpose || '' };
+}
+
+// date부터 매주 같은 요일로 n개 날짜
+function repeatDates(date, n) {
+  var p = String(date).split('-'), out = [];
+  for (var i = 0; i < n; i++) {
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + 7 * i));
+    out.push(d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2));
+  }
+  return out;
 }

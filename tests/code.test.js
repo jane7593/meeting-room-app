@@ -14,7 +14,10 @@ function fakes() {
       // 실제 시트처럼 맨 앞 ' 는 값을 읽을 때 빠진다
       getDataRange: () => ({ getValues: () => rows.map(r => r.map(v => (typeof v === 'string' && v[0] === "'" ? v.slice(1) : v))) }),
       deleteRow: (i) => rows.splice(i - 1, 1),
-      getRange: () => ({ setNumberFormat() { return this; } }),
+      getRange: (r, c, nr, nc) => ({
+        setNumberFormat() { return this; },
+        setValues(vals) { vals.forEach((row, i) => { rows[r - 1 + i] = rows[r - 1 + i] || []; row.forEach((v, j) => { rows[r - 1 + i][c - 1 + j] = v; }); }); return this; },
+      }),
       setFrozenRows() {},
     };
   };
@@ -55,7 +58,7 @@ function server() {
 
 const booking = (over = {}) => ({
   action: 'create', room: 'room1', date: '2099-01-05', start: 600, end: 660,
-  title: '주간 회의', name: '홍길동', pin: '1234', ...over,
+  title: '주간 회의', name: '홍길동', pin: '1234', dept: '지원P', purpose: '부서 회의', ...over,
 });
 
 test('예약 후 목록에 보이고 pinHash와 숫자는 응답에 없다', () => {
@@ -131,4 +134,67 @@ test('수식으로 해석될 수 있는 글자는 시트에 텍스트로 저장�
   assert.equal(row[6], "'=홍길동");
   const item = get({ action: 'list', from: '2099-01-05', to: '2099-01-05' }).items[0];
   assert.equal(item.title, '-주간회의');
+});
+
+test('부서·회의 목적이 저장되고 목록에 나온다', () => {
+  const { post, get } = server();
+  post(booking({ dept: '솔루션', purpose: '외부 미팅', title: '' }));
+  const it = get({ action: 'list', from: '2099-01-05', to: '2099-01-05' }).items[0];
+  assert.equal(it.dept, '솔루션');
+  assert.equal(it.purpose, '외부 미팅');
+  assert.equal(it.title, '');
+});
+
+test('예전 9열 헤더 시트는 새 열 이름이 채워지고 예전 행도 읽힌다', () => {
+  const f = fakes();
+  const ctx = loadGs(['gas/Logic.js', 'gas/Code.js'], f);
+  const sh = f.SpreadsheetApp.getActiveSpreadsheet().insertSheet('reservations');
+  sh.appendRow(['id', 'room', 'date', 'start', 'end', 'title', 'name', 'pinHash', 'createdAt']);
+  sh.appendRow(['old1', 'room1', '2099-01-05', 600, 660, '옛 회의', '김', 'h', 'c']);
+  const list = JSON.parse(ctx.doGet({ parameter: { action: 'list', from: '2099-01-05', to: '2099-01-05' } }).text);
+  assert.equal(list.items[0].dept, '');
+  ctx.doPost({ postData: { contents: JSON.stringify(booking({ start: 700, end: 710 })) } });
+  assert.deepEqual(sh.rows[0].slice(9), ['dept', 'purpose']);
+});
+
+test('반복 예약: 4주 모두 비면 4건 저장', () => {
+  const { post, get } = server();
+  const r = post(booking({ date: '2099-01-05', repeat: 4 }));
+  assert.equal(r.ok, true);
+  assert.equal(r.items.length, 4);
+  const dates = get({ action: 'list', from: '2099-01-01', to: '2099-02-28' }).items.map(i => i.date);
+  assert.deepEqual(dates, ['2099-01-05', '2099-01-12', '2099-01-19', '2099-01-26']);
+});
+
+test('반복 예약: 하나라도 막히면 아무것도 저장하지 않고 막힌 날짜를 알려준다', () => {
+  const { post, get } = server();
+  post(booking({ date: '2099-01-19', name: '김철수', pin: '1111' }));
+  const r = post(booking({ date: '2099-01-05', repeat: 4 }));
+  assert.deepEqual(r, { ok: false, error: '1/19: 이미 예약된 시간입니다' });
+  assert.equal(get({ action: 'list', from: '2099-01-01', to: '2099-02-28' }).items.length, 1);
+});
+
+test('반복 횟수는 1~4만', () => {
+  const { post } = server();
+  assert.deepEqual(post(booking({ repeat: 5 })), { ok: false, error: '반복은 최대 4주까지 가능합니다' });
+});
+
+test('수정: 같은 날 안에서 시간·내용 변경', () => {
+  const { post, get } = server();
+  const id = post(booking()).item.id;
+  const r = post({ action: 'update', id, pin: '1234', start: 630, end: 700, dept: '운용부', name: '이영희', purpose: '세미나', title: '교육' });
+  assert.equal(r.ok, true);
+  const it = get({ action: 'list', from: '2099-01-05', to: '2099-01-05' }).items[0];
+  assert.deepEqual([it.id, it.start, it.end, it.dept, it.name, it.purpose, it.title], [id, 630, 700, '운용부', '이영희', '세미나', '교육']);
+});
+
+test('수정: 자기 자신과는 겹쳐도 되고, 다른 예약과 겹치면 거부, 틀린 숫자 거부', () => {
+  const { post } = server();
+  const id = post(booking({ start: 780, end: 840 })).item.id;
+  assert.equal(post(booking({ start: 900, end: 960, name: '김철수', pin: '1111' })).ok, true);
+  const base = { action: 'update', id, pin: '1234', dept: '지원P', name: '홍길동', purpose: '부서 회의', title: '' };
+  assert.equal(post({ ...base, start: 800, end: 860 }).ok, true);
+  assert.deepEqual(post({ ...base, start: 880, end: 920 }), { ok: false, error: '이미 예약된 시간입니다' });
+  assert.deepEqual(post({ ...base, pin: '9999', start: 780, end: 840 }), { ok: false, error: '숫자가 맞지 않습니다' });
+  assert.deepEqual(post({ ...base, id: 'nope', start: 780, end: 840 }), { ok: false, error: '이미 취소된 예약입니다' });
 });

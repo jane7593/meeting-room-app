@@ -4,7 +4,7 @@
 var SALT = 'CHANGE-ME-TO-ANY-RANDOM-TEXT';
 var TZ = 'Asia/Seoul';
 var SHEET = 'reservations';
-var HEADER = ['id', 'room', 'date', 'start', 'end', 'title', 'name', 'pinHash', 'createdAt'];
+var HEADER = ['id', 'room', 'date', 'start', 'end', 'title', 'name', 'pinHash', 'createdAt', 'dept', 'purpose'];
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
@@ -16,6 +16,7 @@ function doPost(e) {
   var body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: '잘못된 요청입니다' }); }
   if (body.action === 'create') return json_(create_(body));
+  if (body.action === 'update') return json_(update_(body));
   if (body.action === 'cancel') return json_(cancel_(String(body.id || ''), String(body.pin || '')));
   if (body.action === 'mine') return json_(mine_(String(body.name || ''), String(body.pin || '')));
   return json_({ ok: false, error: '잘못된 요청입니다' });
@@ -30,15 +31,47 @@ function create_(b) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    var all = rows_();
-    var err = validateBooking(b, all, nowSeoul_());
+    var n = b.repeat === undefined ? 1 : Number(b.repeat);
+    if (!(n >= 1 && n <= 4 && n === Math.floor(n))) return { ok: false, error: '반복은 최대 4주까지 가능합니다' };
+    var all = rows_(), now = nowSeoul_(), dates = repeatDates(b.date, n);
+    for (var i = 0; i < dates.length; i++) {
+      var err = validateBooking(Object.assign({}, b, { date: dates[i] }), all, now);
+      if (err) return { ok: false, error: n > 1 ? shortDate_(dates[i]) + ': ' + err : err };
+    }
+    var created = dates.map(function (d) {
+      var row = {
+        id: Utilities.getUuid(), room: b.room, date: d, start: Number(b.start), end: Number(b.end),
+        title: String(b.title || '').trim().slice(0, 100), name: String(b.name).trim(),
+        pinHash: hashPin(String(b.pin)), createdAt: new Date().toISOString(), dept: b.dept, purpose: b.purpose,
+      };
+      sheet_().appendRow(toRow_(row));
+      return publicView(row);
+    });
+    return { ok: true, item: created[0], items: created };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function update_(b) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = sheet_(), all = rows_(), id = String(b.id || '');
+    var idx = all.findIndex(function (r) { return r.id === id; });
+    if (idx < 0) return { ok: false, error: '이미 취소된 예약입니다' };
+    var old = all[idx];
+    if (old.pinHash !== hashPin(String(b.pin || ''))) return { ok: false, error: '숫자가 맞지 않습니다' };
+    var cand = { room: old.room, date: old.date, start: b.start, end: b.end, title: b.title, name: b.name,
+      pin: b.pin, dept: b.dept, purpose: b.purpose };
+    var others = all.filter(function (r) { return r.id !== id; });
+    var err = validateBooking(cand, others, nowSeoul_());
     if (err) return { ok: false, error: err };
-    var row = {
-      id: Utilities.getUuid(), room: b.room, date: b.date, start: Number(b.start), end: Number(b.end),
-      title: String(b.title || '').trim().slice(0, 100), name: String(b.name).trim(),
-      pinHash: hashPin(String(b.pin)), createdAt: new Date().toISOString(),
-    };
-    sheet_().appendRow(HEADER.map(function (k) { return k === 'title' || k === 'name' ? asText_(row[k]) : row[k]; }));
+    var row = Object.assign({}, old, {
+      start: Number(b.start), end: Number(b.end), title: String(b.title || '').trim().slice(0, 100),
+      name: String(b.name).trim(), dept: b.dept, purpose: b.purpose,
+    });
+    sh.getRange(idx + 2, 1, 1, HEADER.length).setValues([toRow_(row)]);
     return { ok: true, item: publicView(row) };
   } finally {
     lock.releaseLock();
@@ -72,6 +105,15 @@ function mine_(name, pin) {
   return { ok: true, items: items };
 }
 
+function toRow_(row) {
+  return HEADER.map(function (k) { return k === 'title' || k === 'name' ? asText_(row[k]) : row[k]; });
+}
+
+function shortDate_(d) {
+  var p = d.split('-');
+  return (+p[1]) + '/' + (+p[2]);
+}
+
 // =, +, -, @ 로 시작하면 시트가 수식으로 해석하므로 ' 를 붙여 텍스트로 저장
 function asText_(s) {
   return /^[=+\-@]/.test(s) ? "'" + s : s;
@@ -92,6 +134,10 @@ function sheet_() {
     sh.appendRow(HEADER);
     sh.setFrozenRows(1);
   }
+  var head = sh.getDataRange().getValues()[0] || [];
+  if (head.length < HEADER.length || head[HEADER.length - 1] !== HEADER[HEADER.length - 1]) {
+    sh.getRange(1, 1, 1, HEADER.length).setValues([HEADER]); // 예전 시트에 새 열 이름 추가
+  }
   return sh;
 }
 
@@ -102,7 +148,8 @@ function rows_() {
     var v = values[i];
     var date = v[2] instanceof Date ? Utilities.formatDate(v[2], TZ, 'yyyy-MM-dd') : String(v[2]);
     out.push({ id: String(v[0]), room: String(v[1]), date: date, start: Number(v[3]), end: Number(v[4]),
-      title: String(v[5]), name: String(v[6]), pinHash: String(v[7]), createdAt: String(v[8]) });
+      title: String(v[5]), name: String(v[6]), pinHash: String(v[7]), createdAt: String(v[8]),
+      dept: v[9] === undefined ? '' : String(v[9]), purpose: v[10] === undefined ? '' : String(v[10]) });
   }
   return out;
 }

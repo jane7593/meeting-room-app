@@ -6,7 +6,7 @@ const L = loadGs(['gas/Logic.js']);
 const now = { date: '2026-12-24', min: 9 * 60 };
 const ok = (over = {}) => ({
   room: 'room1', date: '2026-12-25', start: 600, end: 660,
-  title: '주간 회의', name: '홍길동', pin: '1234', ...over,
+  title: '주간 회의', name: '홍길동', pin: '1234', dept: '지원P', purpose: '부서 회의', ...over,
 });
 const v = (over, existing = []) => L.validateBooking(ok(over), existing, now);
 
@@ -44,7 +44,7 @@ test('겹치면 거부, 맞닿으면 허용', () => {
 test('회의 내용은 비어도 됨', () => assert.equal(v({ title: '' }), null));
 test('publicView는 pinHash를 뺀다', () => {
   const p = L.publicView({ id: 'x', room: 'room1', date: '2026-12-25', start: 600, end: 660, title: 't', name: 'n', pinHash: 'h', createdAt: 'c' });
-  assert.deepEqual(Object.keys(p).sort(), ['date', 'end', 'id', 'name', 'room', 'start', 'title']);
+  assert.deepEqual(Object.keys(p).sort(), ['date', 'dept', 'end', 'id', 'name', 'purpose', 'room', 'start', 'title']);
 });
 test('회의실 목록', () => assert.deepEqual([...L.ROOMS.map(r => r.name)], ['대회의실', '소회의실']));
 
@@ -53,4 +53,24 @@ test('점심 시간(12:00~13:00)과 겹치면 거부, 맞닿으면 허용', () =
   assert.equal(v({ start: 720, end: 780 }), '점심 시간(12:00~13:00)에는 예약할 수 없습니다');
   assert.equal(v({ start: 660, end: 720 }), null);
   assert.equal(v({ start: 780, end: 840 }), null);
+});
+
+test('부서와 회의 목적은 정해진 값만', () => {
+  assert.equal(v({ dept: '' }), '부서를 선택하세요');
+  assert.equal(v({ dept: '영업' }), '부서를 선택하세요');
+  assert.equal(v({ purpose: '' }), '회의 목적을 선택하세요');
+  for (const d of ['지원P', '퇴직', '솔루션', '운용부']) assert.equal(v({ dept: d }), null);
+  for (const p of ['부서 회의', '외부 미팅', '세미나', '기타']) assert.equal(v({ purpose: p, title: '' }), null);
+});
+
+test('반복 날짜: 매주 같은 요일', () => {
+  assert.deepEqual([...L.repeatDates('2026-12-29', 4)], ['2026-12-29', '2027-01-05', '2027-01-12', '2027-01-19']);
+  assert.deepEqual([...L.repeatDates('2026-12-29', 1)], ['2026-12-29']);
+});
+
+test('publicView에 부서와 회의 목적 포함', () => {
+  const p = L.publicView({ id: 'x', room: 'room1', date: 'd', start: 1, end: 2, title: 't', name: 'n', pinHash: 'h', dept: '퇴직', purpose: '세미나' });
+  assert.equal(p.dept, '퇴직');
+  assert.equal(p.purpose, '세미나');
+  assert.equal('pinHash' in p, false);
 });
