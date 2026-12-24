@@ -3,30 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>회의실 예약</title>
+  <title>사업부 회의실 예약</title>
   <meta name="theme-color" content="#2563eb">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="회의실 예약">
+  <meta name="apple-mobile-web-app-title" content="사업부 회의실 예약">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
-    <h1>회의실 예약</h1>
+    <h1>특별계정사업부 회의실 예약</h1>
     <a id="installLink" class="install" href="install.html" hidden>앱으로 설치</a>
   </header>
 
   <main>
     <section id="view-status">
       <div class="rooms" id="rooms"></div>
-      <div class="week">
-        <button class="nav" id="prevWeek" aria-label="이전 주">‹</button>
-        <div class="days" id="days"></div>
-        <button class="nav" id="nextWeek" aria-label="다음 주">›</button>
+      <div class="status" id="status"><span class="dot"></span><span id="statusText">불러오는 중…</span></div>
+      <div class="cal" id="cal">
+        <div class="monthLabel" id="monthLabel"></div>
+        <div class="week" id="week">
+          <button class="nav" id="prevWeek" aria-label="이전 주">‹</button>
+          <div class="days" id="days"></div>
+          <button class="nav" id="nextWeek" aria-label="다음 주">›</button>
+        </div>
+        <div class="month" id="month" hidden>
+          <div class="wdh"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+          <div class="months" id="months"></div>
+        </div>
+        <button class="handle" id="calHandle" aria-label="달력 펼치기" aria-expanded="false"><span></span></button>
       </div>
       <div class="dayhead">
         <strong id="dayLabel"></strong>
@@ -40,14 +49,6 @@
 
     <section id="view-mine" hidden>
       <div id="mineList"></div>
-      <details class="find" id="findBox">
-        <summary>다른 기기에서 한 예약 찾기</summary>
-        <form id="findForm">
-          <label>예약자 <input id="findName" maxlength="20" placeholder="이름" required></label>
-          <label>숫자 4자리 <input id="findPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
-          <button class="primary" type="submit">찾기</button>
-        </form>
-      </details>
     </section>
   </main>
 

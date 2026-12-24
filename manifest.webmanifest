@@ -1,6 +1,6 @@
 {
-  "name": "회의실 예약",
-  "short_name": "회의실 예약",
+  "name": "사업부 회의실 예약",
+  "short_name": "사업부 회의실 예약",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

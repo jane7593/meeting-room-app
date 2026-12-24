@@ -11,6 +11,20 @@ var Lib = (function () {
   function mondayOf(s) { var wd = toUTC(s).getUTCDay(); return addDays(s, wd === 0 ? -6 : 1 - wd); }
   function weekDays(s) { var m = mondayOf(s), out = []; for (var i = 0; i < 7; i++) out.push(addDays(m, i)); return out; }
 
+  // 그 달 1일로부터 n달 뒤의 1일
+  function addMonths(s, n) {
+    var d = toUTC(s); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); return fromUTC(d);
+  }
+
+  // 그 달의 달력 칸 (월요일 시작, 1일 앞 빈칸은 null)
+  function monthGrid(s) {
+    var first = addMonths(s, 0), d = toUTC(first), m = d.getUTCMonth(), out = [];
+    var lead = (d.getUTCDay() + 6) % 7;
+    for (var i = 0; i < lead; i++) out.push(null);
+    while (d.getUTCMonth() === m) { out.push(fromUTC(d)); d.setUTCDate(d.getUTCDate() + 1); }
+    return out;
+  }
+
   function hm(min) { return pad(Math.floor(min / 60)) + ':' + pad(min % 60); }
 
   function nowSeoul(date) {
@@ -66,6 +80,6 @@ var Lib = (function () {
     return local.filter(function (x) { return x.date < from || x.date > to || listedIds.indexOf(x.id) >= 0; });
   }
 
-  return { ymd: ymd, addDays: addDays, mondayOf: mondayOf, weekDays: weekDays, hm: hm, nowSeoul: nowSeoul,
+  return { ymd: ymd, addDays: addDays, mondayOf: mondayOf, weekDays: weekDays, addMonths: addMonths, monthGrid: monthGrid, hm: hm, nowSeoul: nowSeoul,
     freeStarts: freeStarts, endOptions: endOptions, statusText: statusText, mergeMine: mergeMine, pruneLocal: pruneLocal };
 })();

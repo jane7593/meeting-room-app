@@ -87,3 +87,19 @@ test('지금 상태 문구', () => {
   assert.equal(Lib.statusText(day, 800), '지금 비어 있음 · 15:00부터 예약');
   assert.equal(Lib.statusText(day, 1000), '지금 비어 있음');
 });
+
+test('달력 칸: 월요일 시작, 앞쪽 빈칸은 null', () => {
+  const g = arr(Lib.monthGrid('2026-12-24'));   // 2026-12-01은 화요일
+  assert.equal(g[0], null);
+  assert.equal(g[1], '2026-12-01');
+  assert.equal(g[g.length - 1], '2026-12-31');
+  assert.equal(g.length, 1 + 31);
+  const f = arr(Lib.monthGrid('2027-02-10'));   // 2027-02-01은 월요일
+  assert.equal(f[0], '2027-02-01');
+  assert.equal(f.length, 28);
+});
+
+test('달 이동', () => {
+  assert.equal(Lib.addMonths('2026-12-24', 1), '2027-01-01');
+  assert.equal(Lib.addMonths('2026-12-24', -12), '2025-12-01');
+});

@@ -14,7 +14,8 @@
     room: store.get('mr.room', ROOMS[0].id),
     date: Lib.nowSeoul().date,
     items: [],       // 현재 주의 예약 (전체 회의실)
-    found: [],       // 다른 기기에서 찾은 내 예약 (pin 포함)
+    todayItems: [],  // 오늘 예약 (상태 문구용)
+    calOpen: false,
     busy: false,
   };
   if (!ROOMS.some(function (r) { return r.id === state.room; })) state.room = ROOMS[0].id;
@@ -24,6 +25,7 @@
   function dateLabel(s) { var p = s.split('-'); return (+p[1]) + '월 ' + (+p[2]) + '일 (' + WD[new Date(+p[0], p[1] - 1, +p[2]).getDay()] + ')'; }
   function mineLocal() { return store.get('mr.mine', []); }
   function profile() { return store.get('mr.profile', { name: '', pin: '' }); }
+  function ymdLabel(s) { var p = s.split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
 
   var toastTimer;
   function toast(msg) {
@@ -34,12 +36,14 @@
   // ---------- 현황 ----------
   function loadWeek() {
     var days = Lib.weekDays(state.date), from = days[0], to = days[6];
-    return Api.list(from, to).then(function (r) {
+    var today = Lib.nowSeoul().date, inWeek = today >= from && today <= to;
+    return Promise.all([Api.list(from, to), inWeek ? null : Api.list(today, today)]).then(function (rs) {
+      var r = rs[0];
       if (!r.ok) { toast(r.error); return; }
       state.items = r.items;
+      state.todayItems = inWeek ? r.items.filter(function (b) { return b.date === today; }) : (rs[1] && rs[1].ok ? rs[1].items : []);
       var ids = r.items.map(function (x) { return x.id; });
       store.set('mr.mine', Lib.pruneLocal(mineLocal(), ids, from, to));
-      state.found = Lib.pruneLocal(state.found, ids, from, to);
       renderStatus();
     });
   }
@@ -63,7 +67,13 @@
     }).join('');
 
     $('dayLabel').textContent = dateLabel(state.date);
+    $('monthLabel').textContent = ymdLabel(state.date);
     var now = Lib.nowSeoul();
+    var todayRoom = state.todayItems.filter(function (b) { return b.room === state.room; });
+    var st = Lib.statusText(todayRoom, now.min);
+    $('statusText').textContent = st;
+    $('status').className = 'status' + (st.indexOf('사용 중') >= 0 ? ' busy' : st.indexOf('점심') >= 0 ? ' lunch' : '');
+    if (state.calOpen) renderMonths();
     $('newBtn').disabled = Lib.freeStarts(roomDay(), state.date, now).length === 0;
 
     var tl = $('timeline'), html = '';
@@ -71,6 +81,7 @@
     for (var m = OPEN; m < CLOSE; m += 60) html += '<div class="hour" style="top:' + (m - OPEN) * PX + 'px"><span>' + Lib.hm(m) + '</span></div>';
     var pastEnd = state.date < now.date ? CLOSE : state.date === now.date ? Math.min(Math.max(now.min, OPEN), CLOSE) : OPEN;
     if (pastEnd > OPEN) html += '<div class="past" style="height:' + (pastEnd - OPEN) * PX + 'px"></div>';
+    html += '<div class="lunchband" style="top:' + (LUNCH[0] - OPEN) * PX + 'px;height:' + (LUNCH[1] - LUNCH[0]) * PX + 'px">점심 시간</div>';
     var mineIds = mineLocal().map(function (x) { return x.id; });
     roomDay().forEach(function (b) {
       html += '<button class="block' + (mineIds.indexOf(b.id) >= 0 ? ' mine' : '') + '" data-id="' + esc(b.id) + '" style="top:' +
@@ -123,7 +134,7 @@
     cancelTarget = item;
     $('infoTitle').textContent = item.title || '(내용 없음)';
     $('infoBody').textContent = roomName(item.room) + ' · ' + dateLabel(item.date) + ' ' + Lib.hm(item.start) + '–' + Lib.hm(item.end) + ' · ' + item.name;
-    var known = Lib.mergeMine(mineLocal(), state.found, '').find(function (x) { return x.id === item.id; });
+    var known = mineLocal().find(function (x) { return x.id === item.id; });
     $('cPin').value = known && known.pin ? known.pin : '';
     $('infoDlg').showModal();
   }
@@ -133,7 +144,6 @@
       if (!r.ok && r.error !== '이미 취소된 예약입니다') { toast(r.error); return false; }
       var drop = function (x) { return x.id !== item.id; };
       store.set('mr.mine', mineLocal().filter(drop));
-      state.found = state.found.filter(drop);
       toast(r.ok ? '취소되었습니다' : r.error);
       return true;
     });
@@ -152,7 +162,7 @@
   // ---------- 내 예약 ----------
   function renderMine() {
     var today = Lib.nowSeoul().date;
-    var list = Lib.mergeMine(mineLocal(), state.found, today);
+    var list = Lib.mergeMine(mineLocal(), [], today);
     $('mineList').innerHTML = list.length ? list.map(function (x) {
       return '<div class="card"><div><div class="when">' + dateLabel(x.date) + ' ' + Lib.hm(x.start) + '–' + Lib.hm(x.end) +
         '</div><div class="what">' + esc(roomName(x.room)) + ' · ' + esc(x.title || '(내용 없음)') + ' · ' + esc(x.name) +
@@ -163,29 +173,70 @@
   function refreshMine() {
     renderMine();
     var today = Lib.nowSeoul().date;
-    var future = Lib.mergeMine(mineLocal(), state.found, today);
+    var future = Lib.mergeMine(mineLocal(), [], today);
     if (!future.length) return;
     var to = future[future.length - 1].date;
     Api.list(today, to).then(function (r) {
       if (!r.ok) return;
       var ids = r.items.map(function (x) { return x.id; });
       store.set('mr.mine', Lib.pruneLocal(mineLocal(), ids, today, to));
-      state.found = Lib.pruneLocal(state.found, ids, today, to);
       renderMine();
     });
   }
 
-  function submitFind(ev) {
-    ev.preventDefault();
-    var name = $('findName').value.trim(), pin = $('findPin').value;
-    Api.mine(name, pin).then(function (r) {
-      if (!r.ok) { toast(r.error); return; }
-      state.found = r.items.map(function (x) { return Object.assign({}, x, { pin: pin }); });
-      store.set('mr.profile', { name: name, pin: pin });
-      toast(r.items.length ? r.items.length + '건을 찾았습니다' : '찾은 예약이 없습니다');
-      renderMine();
-    });
+  // ---------- 달력 (날짜 줄을 아래로 끌면 펼침) ----------
+  function renderMonths() {
+    var today = Lib.nowSeoul().date, html = '';
+    for (var i = -3; i <= 12; i++) {
+      var first = Lib.addMonths(today, i);
+      html += '<div class="mon" data-month="' + first.slice(0, 7) + '"><div class="mtitle">' + ymdLabel(first) + '</div><div class="mgrid">' +
+        Lib.monthGrid(first).map(function (d) {
+          if (!d) return '<span></span>';
+          var cls = 'md' + (d === state.date ? ' on' : '') + (d === today ? ' today' : '') + (d < today ? ' mpast' : '');
+          return '<button class="' + cls + '" data-date="' + d + '">' + (+d.slice(8)) + '</button>';
+        }).join('') + '</div></div>';
+    }
+    $('months').innerHTML = html;
   }
+
+  function setCal(open) {
+    state.calOpen = open;
+    $('cal').classList.toggle('open', open);
+    $('month').hidden = !open;
+    $('week').hidden = open;
+    $('monthLabel').hidden = open;
+    $('calHandle').setAttribute('aria-expanded', String(open));
+    $('calHandle').setAttribute('aria-label', open ? '달력 접기' : '달력 펼치기');
+    if (open) {
+      renderMonths();
+      var cur = $('months').querySelector('[data-month="' + state.date.slice(0, 7) + '"]');
+      if (cur) $('months').scrollTop = cur.offsetTop - $('months').offsetTop;
+    }
+  }
+
+  var drag = null, dragged = false;
+  function onDown(e) {
+    if (state.calOpen && !e.target.closest('#calHandle')) return; // 펼친 상태에서는 손잡이로만 접기
+    drag = { y: e.clientY }; dragged = false;
+  }
+  function onMove(e) {
+    if (!drag) return;
+    var dy = e.clientY - drag.y;
+    if (!state.calOpen && dy > 30) { dragged = true; drag = null; setCal(true); }
+    else if (state.calOpen && dy < -30) { dragged = true; drag = null; setCal(false); }
+  }
+  $('cal').addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', function () { drag = null; });
+  $('cal').addEventListener('click', function (e) { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+  $('calHandle').addEventListener('click', function () { setCal(!state.calOpen); });
+  $('months').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-date]'); if (!b) return;
+    var sameWeek = Lib.mondayOf(b.dataset.date) === Lib.mondayOf(state.date);
+    state.date = b.dataset.date;
+    setCal(false);
+    if (sameWeek) renderStatus(); else loadWeek();
+  });
 
   // ---------- 탭·이벤트 ----------
   function setTab(tab) {
@@ -193,10 +244,8 @@
     $('view-status').hidden = tab !== 'status';
     $('view-mine').hidden = tab !== 'mine';
     document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
-    if (tab === 'mine') {
-      var p = profile(); $('findName').value = p.name; $('findPin').value = p.pin;
-      refreshMine();
-    } else loadWeek();
+    if (tab === 'mine') refreshMine();
+    else loadWeek();
   }
 
   document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
@@ -219,10 +268,9 @@
   $('fStart').addEventListener('change', function () { fillEnd(+$('fStart').value + 60); });
   $('bookForm').addEventListener('submit', submitBooking);
   $('cancelForm').addEventListener('submit', submitCancel);
-  $('findForm').addEventListener('submit', submitFind);
   $('mineList').addEventListener('click', function (e) {
     var b = e.target.closest('[data-cancel]'); if (!b) return;
-    var item = Lib.mergeMine(mineLocal(), state.found, '').find(function (x) { return x.id === b.dataset.cancel; });
+    var item = mineLocal().find(function (x) { return x.id === b.dataset.cancel; });
     if (!item) return;
     if (!item.pin) { openInfo(item); return; }
     b.disabled = true;

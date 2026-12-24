@@ -15,7 +15,6 @@ var Api = (function () {
       },
       create: function (b) { return post(Object.assign({ action: 'create' }, b)); },
       cancel: function (id, pin) { return post({ action: 'cancel', id: id, pin: pin }); },
-      mine: function (name, pin) { return post({ action: 'mine', name: name, pin: pin }); },
     };
   }
 
@@ -41,12 +40,6 @@ var Api = (function () {
         if (db[i].pin !== String(pin)) return reply({ ok: false, error: '숫자가 맞지 않습니다' });
         db.splice(i, 1);
         return reply({ ok: true });
-      },
-      mine: function (name, pin) {
-        var today = Lib.nowSeoul().date;
-        return reply({ ok: true, items: db.filter(function (r) {
-          return r.name === name.trim() && r.pin === String(pin) && r.date >= today;
-        }).map(view) });
       },
     };
   }
