@@ -39,7 +39,7 @@ var Lib = (function () {
   }
 
   // bookings: 같은 회의실의 예약들
-  var PICK = 30; // 화면에서 고르는 시간 단위(분)
+  var PICK = 10; // 화면에서 고르는 시간 단위(분)
 
   function freeStarts(bookings, date, now) {
     var range = bookingRange(now.date);

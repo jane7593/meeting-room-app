@@ -31,10 +31,11 @@ test('빈 시작 시간: 예약된 구간 제외, 예약 기간(2주 전~3달 �
   assert.equal(f[0], 480);
   assert.equal(f.includes(600), false);
   assert.equal(f.includes(630), false);
-  assert.equal(f.includes(610), false); // 30분 단위만
+  assert.equal(f.includes(650), false);
+  assert.equal(f.includes(615), false); // 10분 단위만
   assert.equal(f.includes(660), true);
-  assert.equal(f.includes(690), true);
-  assert.equal(f[f.length - 1], 1170);
+  assert.equal(f.includes(670), true);
+  assert.equal(f[f.length - 1], 1190);
   const now = { date: '2026-12-24', min: 9 * 60 };
   assert.equal(arr(Lib.freeStarts([], '2026-12-24', now))[0], 480);
   assert.equal(arr(Lib.freeStarts([], '2026-12-10', now))[0], 480);
@@ -44,9 +45,9 @@ test('빈 시작 시간: 예약된 구간 제외, 예약 기간(2주 전~3달 �
 });
 
 test('종료 선택지는 다음 예약 시작까지', () => {
-  assert.deepEqual(arr(Lib.endOptions(bk, 540)), [570, 600]);
-  const e = arr(Lib.endOptions([], 1110));
-  assert.deepEqual(e, [1140, 1170, 1200]);
+  assert.deepEqual(arr(Lib.endOptions(bk, 560)), [570, 580, 590, 600]);
+  const e = arr(Lib.endOptions([], 1170));
+  assert.deepEqual(e, [1180, 1190, 1200]);
 });
 
 test('내 예약 합치기: 중복 제거, 지난 날 제외, 정렬', () => {
@@ -77,7 +78,7 @@ test('점심 시간은 빈 시작 시간과 종료 선택지에서 빠진다', (
   assert.equal(f.includes(720), false);
   assert.equal(f.includes(750), false);
   assert.equal(f.includes(780), true);
-  assert.deepEqual(arr(Lib.endOptions([], 660)), [690, 720]);
+  assert.deepEqual(arr(Lib.endOptions([], 690)), [700, 710, 720]);
 });
 
 test('지금 상태: 비어 있음 / 사용 중 / 점심 시간과 다시 비는 시각', () => {
