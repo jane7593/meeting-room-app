@@ -11,17 +11,25 @@ var DEPTS = ['지원P', '퇴직', '솔루션', '변액운용'];
 var PURPOSES = ['부서 회의', '외부 미팅', '세미나', '기타'];
 var PAST_DAYS = 14;     // 2주 전까지 예약(기록) 가능
 var AHEAD_MONTHS = 3;   // 3개월 후까지 예약 가능
+var OPEN_UNTIL = '2027-12-31'; // 이 날짜까지는 항상 예약 가능
 
 function ymdUTC_(d) {
   return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
 }
 
-// 오늘(YYYY-MM-DD) 기준 예약 가능한 날짜 범위 { min, max }. 3개월 뒤 같은 날이 없으면 그 달 마지막 날.
+// 오늘(YYYY-MM-DD) 기준 예약 가능한 날짜 범위 { min, max }.
+// max는 OPEN_UNTIL과 3개월 후(같은 날이 없으면 그 달 마지막 날) 중 늦은 날.
 function bookingRange(today) {
   var p = String(today).split('-'), y = +p[0], m = +p[1] - 1, d = +p[2];
   var last = new Date(Date.UTC(y, m + AHEAD_MONTHS + 1, 0)).getUTCDate();
-  return { min: ymdUTC_(new Date(Date.UTC(y, m, d - PAST_DAYS))),
-           max: ymdUTC_(new Date(Date.UTC(y, m + AHEAD_MONTHS, Math.min(d, last)))) };
+  var ahead = ymdUTC_(new Date(Date.UTC(y, m + AHEAD_MONTHS, Math.min(d, last))));
+  return { min: ymdUTC_(new Date(Date.UTC(y, m, d - PAST_DAYS))), max: ahead > OPEN_UNTIL ? ahead : OPEN_UNTIL };
+}
+
+// 예약 가능 기간을 넘었을 때 안내 문구
+function lateMessage(max) {
+  var p = String(max).split('-');
+  return p[0] + '년 ' + (+p[1]) + '월 ' + (+p[2]) + '일까지만 예약할 수 있습니다';
 }
 
 function overlaps(a, b) {
@@ -38,7 +46,7 @@ function validateBooking(b, existing, now) {
   if (s >= e) return '종료 시간이 시작 시간보다 늦어야 합니다';
   var range = bookingRange(now.date);
   if (b.date < range.min) return '2주 전까지만 예약할 수 있습니다';
-  if (b.date > range.max) return '3개월 후까지만 예약할 수 있습니다';
+  if (b.date > range.max) return lateMessage(range.max);
   var name = String(b.name || '').trim();
   if (!name) return '예약자를 입력하세요';
   if (name.length > 20) return '예약자는 20자 이내로 입력하세요';

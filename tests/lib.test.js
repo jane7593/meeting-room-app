@@ -39,7 +39,8 @@ test('빈 시작 시간: 예약된 구간 제외, 예약 기간(2주 전~3달 �
   assert.equal(arr(Lib.freeStarts([], '2026-12-24', now))[0], 480);
   assert.equal(arr(Lib.freeStarts([], '2026-12-10', now))[0], 480);
   assert.deepEqual(arr(Lib.freeStarts([], '2026-12-09', now)), []);
-  assert.deepEqual(arr(Lib.freeStarts([], '2027-03-25', now)), []);
+  assert.equal(arr(Lib.freeStarts([], '2027-12-31', now))[0], 480);
+  assert.deepEqual(arr(Lib.freeStarts([], '2028-01-01', now)), []);
 });
 
 test('종료 선택지는 다음 예약 시작까지', () => {

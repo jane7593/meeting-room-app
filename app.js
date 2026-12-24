@@ -115,7 +115,7 @@
   function showForm(ctx, start) {
     var now = Lib.nowSeoul(), free = Lib.freeStarts(ctx.day, ctx.date, now), rg = bookingRange(now.date);
     if (!free.length) {
-      toast(ctx.date < rg.min ? '2주 전까지만 예약할 수 있습니다' : ctx.date > rg.max ? '3개월 후까지만 예약할 수 있습니다' : '이 날은 예약할 수 있는 시간이 없습니다');
+      toast(ctx.date < rg.min ? '2주 전까지만 예약할 수 있습니다' : ctx.date > rg.max ? lateMessage(rg.max) : '이 날은 예약할 수 있는 시간이 없습니다');
       return;
     }
     if (free.indexOf(start) < 0) {
@@ -236,7 +236,7 @@
     var list = Lib.mergeMine(mineLocal(), [], today);
     $('mineList').innerHTML = list.length ? list.map(function (x) {
       return '<div class="card"><div><div class="when">' + dateLabel(x.date) + ' ' + Lib.hm(x.start) + '–' + Lib.hm(x.end) +
-        '</div><div class="what">' + esc(roomName(x.room)) + ' · ' + esc(purposeText(x)) + ' · ' + esc(whoText(x)) +
+        '</div><div class="what">' + esc(roomName(x.room)) + ' · ' + esc(purposeText(x)) +
         '</div></div><button class="ghost" data-edit="' + esc(x.id) + '">수정</button><button class="ghost" data-cancel="' + esc(x.id) + '">취소</button></div>';
     }).join('') : '<p class="empty">예정된 내 예약이 없습니다</p>';
   }

@@ -25,13 +25,15 @@ test('예약 기간: 2주 전 ~ 3달 후 (지난 시간도 2주 안이면 허용
   assert.equal(v({ date: '2026-12-24', start: 540, end: 600 }), null);
   assert.equal(v({ date: '2026-12-10' }), null);
   assert.equal(v({ date: '2026-12-09' }), '2주 전까지만 예약할 수 있습니다');
-  assert.equal(v({ date: '2027-03-24' }), null);
-  assert.equal(v({ date: '2027-03-25' }), '3개월 후까지만 예약할 수 있습니다');
+  assert.equal(v({ date: '2027-12-31' }), null);
+  assert.equal(v({ date: '2028-01-01' }), '2027년 12월 31일까지만 예약할 수 있습니다');
 });
 test('예약 기간 계산: 월말은 그 달 마지막 날로', () => {
-  assert.deepEqual({ ...L.bookingRange('2026-12-24') }, { min: '2026-12-10', max: '2027-03-24' });
-  assert.deepEqual({ ...L.bookingRange('2026-11-30') }, { min: '2026-11-16', max: '2027-02-28' });
-  assert.deepEqual({ ...L.bookingRange('2027-01-05') }, { min: '2026-12-22', max: '2027-04-05' });
+  // 2027-12-31까지는 항상 열려 있고, 그 뒤로는 오늘부터 3개월 후까지
+  assert.deepEqual({ ...L.bookingRange('2026-12-24') }, { min: '2026-12-10', max: '2027-12-31' });
+  assert.deepEqual({ ...L.bookingRange('2027-09-30') }, { min: '2027-09-16', max: '2027-12-31' });
+  assert.deepEqual({ ...L.bookingRange('2027-10-15') }, { min: '2027-10-01', max: '2028-01-15' });
+  assert.deepEqual({ ...L.bookingRange('2027-11-30') }, { min: '2027-11-16', max: '2028-02-29' });
 });
 test('예약자 검사', () => {
   assert.equal(v({ name: '   ' }), '예약자를 입력하세요');
