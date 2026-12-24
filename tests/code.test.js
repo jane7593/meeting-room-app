@@ -189,10 +189,10 @@ test('반복 횟수는 1~4만', () => {
 test('수정: 같은 날 안에서 시간·내용 변경', () => {
   const { post, get } = server();
   const id = post(booking()).item.id;
-  const r = post({ action: 'update', id, pin: '1234', start: 630, end: 700, dept: '운용부', name: '이영희', purpose: '세미나', title: '교육' });
+  const r = post({ action: 'update', id, pin: '1234', start: 630, end: 700, dept: '변액운용', name: '이영희', purpose: '세미나', title: '교육' });
   assert.equal(r.ok, true);
   const it = get({ action: 'list', from: '2099-01-05', to: '2099-01-05' }).items[0];
-  assert.deepEqual([it.id, it.start, it.end, it.dept, it.name, it.purpose, it.title], [id, 630, 700, '운용부', '이영희', '세미나', '교육']);
+  assert.deepEqual([it.id, it.start, it.end, it.dept, it.name, it.purpose, it.title], [id, 630, 700, '변액운용', '이영희', '세미나', '교육']);
 });
 
 test('수정: 자기 자신과는 겹쳐도 되고, 다른 예약과 겹치면 거부, 틀린 숫자 거부', () => {

@@ -119,7 +119,7 @@ main { max-width: 560px; margin: 0 auto; padding: 8px 16px calc(env(safe-area-in
 .block.dept0 { background: #fde2e4; border-left-color: #e57f92; } /* 지원P - 분홍 */
 .block.dept1 { background: #dcf2d8; border-left-color: #6fb36a; } /* 퇴직 - 연두 */
 .block.dept2 { background: #dbeafe; border-left-color: #5b8def; } /* 솔루션 - 하늘 */
-.block.dept3 { background: #ece4fb; border-left-color: #9b7fe0; } /* 운용부 - 연보라 */
+.block.dept3 { background: #ece4fb; border-left-color: #9b7fe0; } /* 변액운용 - 연보라 */
 
 /* 예약하기 + 버튼 */
 .fab {
