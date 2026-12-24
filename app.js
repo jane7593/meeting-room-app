@@ -18,6 +18,7 @@
     calOpen: false,
     mineView: 'me',  // 예약 탭: 'me' 내 예약 / 'dept' 우리 부서
     deptItems: null, // 우리 부서 목록용 예약 (불러오기 전 null)
+    viewDept: null,  // 우리 부서 화면에서 고른 부서 (처음엔 마지막 예약 부서)
     busy: false,
   };
 
@@ -249,11 +250,15 @@
   }
 
   function renderDept() {
-    var dept = profile().dept;
-    if (!dept) { $('mineList').innerHTML = '<p class="empty">예약할 때 부서를 고르면 우리 부서 예약이 여기에 보입니다</p>'; return; }
-    if (!state.deptItems) { $('mineList').innerHTML = '<p class="empty">불러오는 중…</p>'; return; }
+    if (state.viewDept === null) state.viewDept = DEPTS.indexOf(profile().dept) >= 0 ? profile().dept : '';
+    var dept = state.viewDept;
+    var picker = '<div class="chips deptpick" role="radiogroup" aria-label="부서 선택">' + DEPTS.map(function (d) {
+      return '<button type="button" class="chip' + (d === dept ? ' on' : '') + '" role="radio" aria-checked="' + (d === dept) + '" data-viewdept="' + esc(d) + '">' + esc(d) + '</button>';
+    }).join('') + '</div>';
+    if (!dept) { $('mineList').innerHTML = picker + '<p class="empty">볼 부서를 고르세요</p>'; return; }
+    if (!state.deptItems) { $('mineList').innerHTML = picker + '<p class="empty">불러오는 중…</p>'; return; }
     var list = Lib.deptBookings(state.deptItems, dept, Lib.nowSeoul().date);
-    $('mineList').innerHTML = '<p class="seghead">' + esc(dept) + ' 예약 ' + list.length + '건</p>' + (list.length ? list.map(function (x) {
+    $('mineList').innerHTML = picker + '<p class="seghead">' + esc(dept) + ' 예약 ' + list.length + '건</p>' + (list.length ? list.map(function (x) {
       return '<div class="card"><div><div class="when">' + dateLabel(x.date) + ' ' + Lib.hm(x.start) + '–' + Lib.hm(x.end) +
         '</div><div class="what">' + esc(roomName(x.room)) + ' · ' + esc(purposeText(x)) + ' · ' + esc(whoText(x)) + '</div></div></div>';
     }).join('') : '<p class="empty">예정된 ' + esc(dept) + ' 예약이 없습니다</p>');
@@ -362,6 +367,9 @@
     var y = e.clientY - $('timeline').getBoundingClientRect().top;
     var m = OPEN + Math.floor(y / PX / 30) * 30;
     openForm(m);
+  });
+  $('mineList').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-viewdept]'); if (c) { state.viewDept = c.dataset.viewdept; renderMine(); }
   });
   document.querySelector('.seg').addEventListener('click', function (e) {
     var b = e.target.closest('[data-mineview]'); if (!b || b.dataset.mineview === state.mineView) return;

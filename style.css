@@ -222,3 +222,6 @@ label input::placeholder { color: var(--faint); }
 .seg button { flex: 1; padding: 10px 0; border: 0; border-radius: 12px; background: none; font-size: 15px; font-weight: 650; color: var(--muted); }
 .seg button.on { background: #fff; color: var(--accent); box-shadow: 0 2px 8px rgba(96, 88, 180, .12); }
 .seghead { margin: 0 4px 10px; font-size: 14px; font-weight: 650; color: var(--muted); }
+.deptpick { justify-content: center; margin: 0 0 14px; }
+.deptpick .chip { background: rgba(255, 255, 255, .7); }
+.deptpick .chip.on { background: var(--grad); color: #fff; }
