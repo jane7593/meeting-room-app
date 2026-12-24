@@ -26,7 +26,7 @@ test('예약 기간: 2주 전 ~ 3달 후 (지난 시간도 2주 안이면 허용
   assert.equal(v({ date: '2026-12-10' }), null);
   assert.equal(v({ date: '2026-12-09' }), '2주 전까지만 예약할 수 있습니다');
   assert.equal(v({ date: '2027-12-31' }), null);
-  assert.equal(v({ date: '2028-01-01' }), '2027년 12월 31일까지만 예약할 수 있습니다');
+  assert.equal(v({ date: '2028-01-03' }), '2027년 12월 31일까지만 예약할 수 있습니다'); // 월
 });
 test('예약 기간 계산: 월말은 그 달 마지막 날로', () => {
   // 2027-12-31까지는 항상 열려 있고, 그 뒤로는 오늘부터 3개월 후까지
@@ -82,4 +82,10 @@ test('publicView에 부서와 회의 목적 포함', () => {
   assert.equal(p.dept, '퇴직');
   assert.equal(p.purpose, '세미나');
   assert.equal('pinHash' in p, false);
+});
+
+test('주말(토·일)은 예약 불가', () => {
+  assert.equal(v({ date: '2026-12-26' }), '주말에는 예약할 수 없습니다'); // 토
+  assert.equal(v({ date: '2026-12-27' }), '주말에는 예약할 수 없습니다'); // 일
+  assert.equal(v({ date: '2026-12-28' }), null);                         // 월
 });

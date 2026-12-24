@@ -44,6 +44,8 @@ function validateBooking(b, existing, now) {
   if (!isFinite(s) || !isFinite(e) || s < OPEN || e > CLOSE) return '운영 시간(08:00~20:00) 안에서 예약하세요';
   if (s % STEP || e % STEP) return '10분 단위로 예약하세요';
   if (s >= e) return '종료 시간이 시작 시간보다 늦어야 합니다';
+  var wd = new Date(Date.UTC(+b.date.slice(0, 4), +b.date.slice(5, 7) - 1, +b.date.slice(8, 10))).getUTCDay();
+  if (wd === 0 || wd === 6) return '주말에는 예약할 수 없습니다';
   var range = bookingRange(now.date);
   if (b.date < range.min) return '2주 전까지만 예약할 수 있습니다';
   if (b.date > range.max) return lateMessage(range.max);
