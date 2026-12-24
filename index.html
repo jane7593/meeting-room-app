@@ -12,13 +12,48 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="회의실 예약">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script>
+    // 홈 화면에 설치된 앱으로 실행된 경우에만 바로 예약 페이지로 이동
+    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+      location.replace('https://script.google.com/macros/s/AKfycbza9yVkorAcv87PIcshkksMTY-Wf7EKbcQK0bDQi3quGbRLWjY_8cxMRsLZvtE7M-M9/exec?room=room1');
+    }
+  </script>
   <style>
-    html, body { margin: 0; height: 100%; background: #fff; font-family: sans-serif; }
-    body { display: flex; align-items: center; justify-content: center; }
+    html, body { margin: 0; background: #f8fafc; color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    main { max-width: 420px; margin: 0 auto; padding: 48px 24px; text-align: center; }
+    img { width: 96px; height: 96px; border-radius: 22px; }
+    h1 { font-size: 22px; margin: 16px 0 32px; }
+    section { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 16px 20px; margin-bottom: 12px; text-align: left; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    ol { margin: 0; padding-left: 20px; line-height: 1.7; font-size: 15px; }
+    .start { display: block; margin-top: 28px; padding: 16px; border-radius: 12px;
+      background: #2563eb; color: #fff; font-size: 17px; font-weight: 600; text-decoration: none; }
   </style>
 </head>
 <body>
-  <a id="go" href="https://script.google.com/macros/s/AKfycbza9yVkorAcv87PIcshkksMTY-Wf7EKbcQK0bDQi3quGbRLWjY_8cxMRsLZvtE7M-M9/exec?room=room1">회의실 예약 열기</a>
-  <script>location.replace(document.getElementById('go').href);</script>
+  <main>
+    <img src="icon-192.png" alt="">
+    <h1>특별계정사업부 회의실 예약</h1>
+
+    <section>
+      <h2>Android (Chrome)</h2>
+      <ol>
+        <li>오른쪽 위 메뉴 <b>⋮</b> 누르기</li>
+        <li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b> 선택</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>iPhone (Safari)</h2>
+      <ol>
+        <li>아래쪽 <b>공유 버튼</b>(네모에 위쪽 화살표) 누르기</li>
+        <li><b>홈 화면에 추가</b> 선택</li>
+      </ol>
+    </section>
+
+    <a class="start" href="https://script.google.com/macros/s/AKfycbza9yVkorAcv87PIcshkksMTY-Wf7EKbcQK0bDQi3quGbRLWjY_8cxMRsLZvtE7M-M9/exec?room=room1">시작하기</a>
+  </main>
 </body>
 </html>
