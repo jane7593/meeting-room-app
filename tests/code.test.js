@@ -48,9 +48,16 @@ function fakes() {
   };
 }
 
+// 서버 시계를 2098-12-24 09:00(서울)로 고정 → 2099-01~03월 날짜가 예약 기간 안
+const FIXED_NOW = Date.parse('2098-12-24T00:00:00Z');
+class FixedDate extends Date {
+  constructor(...a) { if (a.length) super(...a); else super(FIXED_NOW); }
+  static now() { return FIXED_NOW; }
+}
+
 function server() {
   const f = fakes();
-  const ctx = loadGs(['gas/Logic.js', 'gas/Code.js'], f);
+  const ctx = loadGs(['gas/Logic.js', 'gas/Code.js'], { ...f, Date: FixedDate });
   const post = (body) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(body) } }).text);
   const get = (params) => JSON.parse(ctx.doGet({ parameter: params }).text);
   return { f, post, get };
@@ -147,7 +154,7 @@ test('부서·회의 목적이 저장되고 목록에 나온다', () => {
 
 test('예전 9열 헤더 시트는 새 열 이름이 채워지고 예전 행도 읽힌다', () => {
   const f = fakes();
-  const ctx = loadGs(['gas/Logic.js', 'gas/Code.js'], f);
+  const ctx = loadGs(['gas/Logic.js', 'gas/Code.js'], { ...f, Date: FixedDate });
   const sh = f.SpreadsheetApp.getActiveSpreadsheet().insertSheet('reservations');
   sh.appendRow(['id', 'room', 'date', 'start', 'end', 'title', 'name', 'pinHash', 'createdAt']);
   sh.appendRow(['old1', 'room1', '2099-01-05', 600, 660, '옛 회의', '김', 'h', 'c']);

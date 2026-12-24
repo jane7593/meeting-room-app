@@ -37,11 +37,11 @@ var Lib = (function () {
 
   // bookings: 같은 회의실의 예약들
   function freeStarts(bookings, date, now) {
-    if (date < now.date) return [];
+    var range = bookingRange(now.date);
+    if (date < range.min || date > range.max) return [];
     var day = bookings.filter(function (b) { return b.date === date; });
     var out = [];
     for (var m = OPEN; m < CLOSE; m += STEP) {
-      if (date === now.date && m <= now.min) continue;
       if (LUNCH[0] <= m && m < LUNCH[1]) continue;
       if (day.some(function (b) { return b.start <= m && m < b.end; })) continue;
       out.push(m);

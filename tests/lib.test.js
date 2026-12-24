@@ -24,18 +24,20 @@ test('서울 기준 현재', () => {
   assert.deepEqual(arr(n), { date: '2026-12-25', min: 30 });
 });
 
-const bk = [{ id: 'a', room: 'room1', date: '2099-01-05', start: 600, end: 660 }];
+const bk = [{ id: 'a', room: 'room1', date: '2027-01-05', start: 600, end: 660 }];
 
-test('빈 시작 시간: 예약된 구간과 지난 시간 제외', () => {
-  const f = arr(Lib.freeStarts(bk, '2099-01-05', { date: '2026-12-24', min: 0 }));
+test('빈 시작 시간: 예약된 구간 제외, 예약 기간(2주 전~3달 후) 밖이면 없음', () => {
+  const f = arr(Lib.freeStarts(bk, '2027-01-05', { date: '2026-12-24', min: 0 }));
   assert.equal(f[0], 480);
   assert.equal(f.includes(600), false);
   assert.equal(f.includes(650), false);
   assert.equal(f.includes(660), true);
   assert.equal(f[f.length - 1], 1190);
-  const today = arr(Lib.freeStarts([], '2026-12-24', { date: '2026-12-24', min: 9 * 60 }));
-  assert.equal(today[0], 550);
-  assert.deepEqual(arr(Lib.freeStarts([], '2026-12-23', { date: '2026-12-24', min: 0 })), []);
+  const now = { date: '2026-12-24', min: 9 * 60 };
+  assert.equal(arr(Lib.freeStarts([], '2026-12-24', now))[0], 480);
+  assert.equal(arr(Lib.freeStarts([], '2026-12-10', now))[0], 480);
+  assert.deepEqual(arr(Lib.freeStarts([], '2026-12-09', now)), []);
+  assert.deepEqual(arr(Lib.freeStarts([], '2027-03-25', now)), []);
 });
 
 test('종료 선택지는 다음 예약 시작까지', () => {
@@ -67,7 +69,7 @@ test('다른 곳에서 취소된 로컬 예약 정리', () => {
 });
 
 test('점심 시간은 빈 시작 시간과 종료 선택지에서 빠진다', () => {
-  const f = arr(Lib.freeStarts([], '2099-01-05', { date: '2026-12-24', min: 0 }));
+  const f = arr(Lib.freeStarts([], '2027-01-05', { date: '2026-12-24', min: 0 }));
   assert.equal(f.includes(710), true);
   assert.equal(f.includes(720), false);
   assert.equal(f.includes(770), false);

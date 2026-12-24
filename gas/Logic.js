@@ -9,6 +9,20 @@ var STEP = 10;       // 분
 var LUNCH = [12 * 60, 13 * 60]; // 점심 시간 12:00~13:00 (예약 불가)
 var DEPTS = ['지원P', '퇴직', '솔루션', '운용부'];
 var PURPOSES = ['부서 회의', '외부 미팅', '세미나', '기타'];
+var PAST_DAYS = 14;     // 2주 전까지 예약(기록) 가능
+var AHEAD_MONTHS = 3;   // 3개월 후까지 예약 가능
+
+function ymdUTC_(d) {
+  return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+}
+
+// 오늘(YYYY-MM-DD) 기준 예약 가능한 날짜 범위 { min, max }. 3개월 뒤 같은 날이 없으면 그 달 마지막 날.
+function bookingRange(today) {
+  var p = String(today).split('-'), y = +p[0], m = +p[1] - 1, d = +p[2];
+  var last = new Date(Date.UTC(y, m + AHEAD_MONTHS + 1, 0)).getUTCDate();
+  return { min: ymdUTC_(new Date(Date.UTC(y, m, d - PAST_DAYS))),
+           max: ymdUTC_(new Date(Date.UTC(y, m + AHEAD_MONTHS, Math.min(d, last)))) };
+}
 
 function overlaps(a, b) {
   return a.room === b.room && a.date === b.date && a.start < b.end && b.start < a.end;
@@ -22,7 +36,9 @@ function validateBooking(b, existing, now) {
   if (!isFinite(s) || !isFinite(e) || s < OPEN || e > CLOSE) return '운영 시간(08:00~20:00) 안에서 예약하세요';
   if (s % STEP || e % STEP) return '10분 단위로 예약하세요';
   if (s >= e) return '종료 시간이 시작 시간보다 늦어야 합니다';
-  if (b.date < now.date || (b.date === now.date && s <= now.min)) return '지난 시간은 예약할 수 없습니다';
+  var range = bookingRange(now.date);
+  if (b.date < range.min) return '2주 전까지만 예약할 수 있습니다';
+  if (b.date > range.max) return '3개월 후까지만 예약할 수 있습니다';
   var name = String(b.name || '').trim();
   if (!name) return '예약자를 입력하세요';
   if (name.length > 20) return '예약자는 20자 이내로 입력하세요';
@@ -44,8 +60,7 @@ function publicView(row) {
 function repeatDates(date, n) {
   var p = String(date).split('-'), out = [];
   for (var i = 0; i < n; i++) {
-    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + 7 * i));
-    out.push(d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2));
+    out.push(ymdUTC_(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + 7 * i))));
   }
   return out;
 }

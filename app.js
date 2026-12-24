@@ -113,9 +113,16 @@
   }
 
   function showForm(ctx, start) {
-    var free = Lib.freeStarts(ctx.day, ctx.date, Lib.nowSeoul());
-    if (!free.length) { toast(ctx.item ? '지난 예약은 수정할 수 없습니다' : '이 날은 예약할 수 있는 시간이 없습니다'); return; }
-    if (free.indexOf(start) < 0) start = free[0];
+    var now = Lib.nowSeoul(), free = Lib.freeStarts(ctx.day, ctx.date, now), rg = bookingRange(now.date);
+    if (!free.length) {
+      toast(ctx.date < rg.min ? '2주 전까지만 예약할 수 있습니다' : ctx.date > rg.max ? '3개월 후까지만 예약할 수 있습니다' : '이 날은 예약할 수 있는 시간이 없습니다');
+      return;
+    }
+    if (free.indexOf(start) < 0) {
+      // 오늘이면 지금 이후 첫 빈 시간, 없으면 첫 빈 시간
+      var next = ctx.date === now.date ? free.find(function (m) { return m > now.min; }) : undefined;
+      start = next !== undefined ? next : free[0];
+    }
     form = ctx;
     var it = ctx.item, p = profile();
     var known = it && mineLocal().find(function (x) { return x.id === it.id; });

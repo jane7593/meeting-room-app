@@ -21,10 +21,17 @@ test('시작이 종료보다 같거나 늦으면 거부', () => {
   assert.equal(v({ start: 660, end: 660 }), '종료 시간이 시작 시간보다 늦어야 합니다');
   assert.equal(v({ start: 700, end: 660 }), '종료 시간이 시작 시간보다 늦어야 합니다');
 });
-test('지난 날짜나 오늘 지난 시간 거부', () => {
-  assert.equal(v({ date: '2026-12-23' }), '지난 시간은 예약할 수 없습니다');
-  assert.equal(v({ date: '2026-12-24', start: 540, end: 600 }), '지난 시간은 예약할 수 없습니다');
-  assert.equal(v({ date: '2026-12-24', start: 550, end: 600 }), null);
+test('예약 기간: 2주 전 ~ 3달 후 (지난 시간도 2주 안이면 허용)', () => {
+  assert.equal(v({ date: '2026-12-24', start: 540, end: 600 }), null);
+  assert.equal(v({ date: '2026-12-10' }), null);
+  assert.equal(v({ date: '2026-12-09' }), '2주 전까지만 예약할 수 있습니다');
+  assert.equal(v({ date: '2027-03-24' }), null);
+  assert.equal(v({ date: '2027-03-25' }), '3개월 후까지만 예약할 수 있습니다');
+});
+test('예약 기간 계산: 월말은 그 달 마지막 날로', () => {
+  assert.deepEqual({ ...L.bookingRange('2026-12-24') }, { min: '2026-12-10', max: '2027-03-24' });
+  assert.deepEqual({ ...L.bookingRange('2026-11-30') }, { min: '2026-11-16', max: '2027-02-28' });
+  assert.deepEqual({ ...L.bookingRange('2027-01-05') }, { min: '2026-12-22', max: '2027-04-05' });
 });
 test('예약자 검사', () => {
   assert.equal(v({ name: '   ' }), '예약자를 입력하세요');
