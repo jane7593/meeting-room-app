@@ -226,3 +226,7 @@ label input::placeholder { color: var(--faint); }
 .deptpick { justify-content: center; margin: 0 0 14px; }
 .deptpick .chip { background: rgba(255, 255, 255, .7); }
 .deptpick .chip.on { background: var(--grad); color: #fff; }
+
+/* 제목 앞 메모 아이콘 */
+.top h1 { display: flex; align-items: center; gap: 8px; }
+.top h1 .logo { flex: none; width: 24px; height: 24px; filter: drop-shadow(0 3px 6px rgba(123, 140, 247, .35)); }

@@ -13,11 +13,17 @@
   <meta name="apple-mobile-web-app-title" content="사업부 회의실 예약">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="style.css?v=20261224r">
+  <link rel="stylesheet" href="style.css?v=20261224s">
 </head>
 <body>
   <header class="top">
-    <h1>특별계정사업부 회의실 예약</h1>
+    <h1><svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+      <defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b8cf7"/><stop offset="1" stop-color="#a07bf5"/></linearGradient></defs>
+      <path d="M5 3h10l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="url(#logoG)"/>
+      <path d="M15 3v3a1 1 0 0 0 1 1h3" fill="#c9c3fb"/>
+      <path d="M7 11h9M7 14.5h9M7 18h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M7 7.5h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+    </svg>특별계정사업부 회의실 예약</h1>
     <div class="topright">
       <button id="roomBtn" class="roomBtn" aria-label="소회의실로 바꾸기">대회의실 ⇄</button>
     </div>
@@ -109,10 +115,10 @@
   <div id="toast" role="status"></div>
 
   <!-- 배포할 때마다 ?v= 값을 바꿔야 휴대폰이 예전 파일을 쓰지 않습니다 -->
-  <script src="config.js?v=20261224r"></script>
-  <script src="gas/Logic.js?v=20261224r"></script>
-  <script src="lib.js?v=20261224r"></script>
-  <script src="api.js?v=20261224r"></script>
-  <script src="app.js?v=20261224r"></script>
+  <script src="config.js?v=20261224s"></script>
+  <script src="gas/Logic.js?v=20261224s"></script>
+  <script src="lib.js?v=20261224s"></script>
+  <script src="api.js?v=20261224s"></script>
+  <script src="app.js?v=20261224s"></script>
 </body>
 </html>
