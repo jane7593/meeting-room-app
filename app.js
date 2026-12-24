@@ -23,7 +23,11 @@
   function roomName(id) { var r = ROOMS.find(function (x) { return x.id === id; }); return r ? r.name : id; }
   function dateLabel(s) { var p = s.split('-'); return (+p[1]) + '월 ' + (+p[2]) + '일 (' + WD[new Date(+p[0], p[1] - 1, +p[2]).getDay()] + ')'; }
   function mineLocal() { return store.get('mr.mine', []); }
-  function profile() { return store.get('mr.profile', { name: '', pin: '' }); }
+  function profile() { return store.get('mr.profile', { dept: '', name: '', pin: '' }); }
+  function purposeText(b) { return b.purpose ? b.purpose + (b.title ? ' · ' + b.title : '') : (b.title || '(내용 없음)'); }
+  function whoText(b) { return (b.dept ? b.dept + ' ' : '') + b.name; }
+  function deptClass(b) { var i = DEPTS.indexOf(b.dept); return i >= 0 ? ' dept' + i : ''; }
+  function opts(list, blank) { return (blank ? '<option value="">' + blank + '</option>' : '') + list.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); }
   function ymdLabel(s) { var p = s.split('-'); return p[0] + '년 ' + (+p[1]) + '월'; }
 
   var toastTimer;
@@ -86,47 +90,83 @@
     html += '<div class="lunchband" style="top:' + (LUNCH[0] - OPEN) * PX + 'px;height:' + (LUNCH[1] - LUNCH[0]) * PX + 'px">점심 시간</div>';
     var mineIds = mineLocal().map(function (x) { return x.id; });
     roomDay().forEach(function (b) {
-      html += '<button class="block' + (mineIds.indexOf(b.id) >= 0 ? ' mine' : '') + '" data-id="' + esc(b.id) + '" style="top:' +
+      html += '<button class="block' + deptClass(b) + (mineIds.indexOf(b.id) >= 0 ? ' mine' : '') + '" data-id="' + esc(b.id) + '" style="top:' +
         (b.start - OPEN) * PX + 'px;height:' + Math.max((b.end - b.start) * PX - 2, 16) + 'px"><b>' + Lib.hm(b.start) + '–' + Lib.hm(b.end) +
-        '</b> · ' + esc(b.title || '(내용 없음)') + ' · ' + esc(b.name) + '</button>';
+        '</b> · ' + esc(purposeText(b)) + ' · ' + esc(whoText(b)) + '</button>';
     });
     tl.innerHTML = html;
   }
 
-  // ---------- 예약 폼 ----------
+  // ---------- 예약 폼 (새 예약 / 수정) ----------
+  var form = null; // { room, date, day: 같은 회의실·날짜의 다른 예약들, item: 수정 중인 예약 }
+
   function openForm(start) {
-    var free = Lib.freeStarts(roomDay(), state.date, Lib.nowSeoul());
-    if (!free.length) { toast('이 날은 예약할 수 있는 시간이 없습니다'); return; }
+    showForm({ room: state.room, date: state.date, day: roomDay(), item: null }, start);
+  }
+
+  function openEdit(item) {
+    Api.list(item.date, item.date).then(function (r) {
+      if (!r.ok) { toast(r.error); return; }
+      var day = r.items.filter(function (b) { return b.room === item.room && b.id !== item.id; });
+      showForm({ room: item.room, date: item.date, day: day, item: item }, item.start);
+    });
+  }
+
+  function showForm(ctx, start) {
+    var free = Lib.freeStarts(ctx.day, ctx.date, Lib.nowSeoul());
+    if (!free.length) { toast(ctx.item ? '지난 예약은 수정할 수 없습니다' : '이 날은 예약할 수 있는 시간이 없습니다'); return; }
     if (free.indexOf(start) < 0) start = free[0];
-    var p = profile();
-    $('formTitle').textContent = roomName(state.room) + ' · ' + dateLabel(state.date);
-    $('fName').value = p.name; $('fPin').value = p.pin; $('fTitle').value = '';
+    form = ctx;
+    var it = ctx.item, p = profile();
+    var known = it && mineLocal().find(function (x) { return x.id === it.id; });
+    $('formTitle').textContent = (it ? '예약 수정 · ' : '') + roomName(ctx.room) + ' · ' + dateLabel(ctx.date);
+    $('fDept').innerHTML = opts(DEPTS, '선택');
+    $('fPurpose').innerHTML = opts(PURPOSES);
+    $('fDept').value = it ? it.dept : (DEPTS.indexOf(p.dept) >= 0 ? p.dept : '');
+    $('fName').value = it ? it.name : p.name;
+    $('fPurpose').value = it && it.purpose ? it.purpose : PURPOSES[0];
+    $('fTitle').value = it ? it.title : '';
+    $('fPin').value = it ? (known ? known.pin : '') : p.pin;
+    $('pinLabel').textContent = it ? '예약할 때 정한 숫자 4자리' : '취소용 숫자 4자리';
+    $('repeatRow').hidden = !!it;
+    $('fRepeat').value = '1';
+    $('bookBtn').textContent = it ? '저장' : '예약';
     $('fStart').innerHTML = free.map(function (m) { return '<option value="' + m + '">' + Lib.hm(m) + '</option>'; }).join('');
     $('fStart').value = String(start);
-    fillEnd(start + 60);
+    fillEnd(it ? it.end : start + 60);
     $('formDlg').showModal();
   }
 
   function fillEnd(prefer) {
-    var s = +$('fStart').value, opts = Lib.endOptions(roomDay(), s);
+    var s = +$('fStart').value, opts = Lib.endOptions(form.day, s);
     $('fEnd').innerHTML = opts.map(function (m) { return '<option value="' + m + '">' + Lib.hm(m) + '</option>'; }).join('');
     $('fEnd').value = String(opts.indexOf(prefer) >= 0 ? prefer : opts[opts.length - 1]);
   }
 
+  function rememberMine(items, pin) {
+    var ids = items.map(function (x) { return x.id; });
+    var mine = mineLocal().filter(function (x) { return ids.indexOf(x.id) < 0; });
+    items.forEach(function (x) { mine.push(Object.assign({}, x, { pin: pin })); });
+    store.set('mr.mine', mine);
+  }
+
   function submitBooking(ev) {
     ev.preventDefault();
-    if (state.busy) return;
-    var b = { room: state.room, date: state.date, start: +$('fStart').value, end: +$('fEnd').value,
-      title: $('fTitle').value, name: $('fName').value, pin: $('fPin').value };
+    if (state.busy || !form) return;
+    var b = { start: +$('fStart').value, end: +$('fEnd').value, dept: $('fDept').value, name: $('fName').value,
+      purpose: $('fPurpose').value, title: $('fTitle').value, pin: $('fPin').value };
+    var call = form.item
+      ? Api.update(Object.assign({ id: form.item.id }, b))
+      : Api.create(Object.assign({ room: form.room, date: form.date, repeat: +$('fRepeat').value }, b));
     state.busy = true; $('bookBtn').disabled = true;
-    Api.create(b).then(function (r) {
+    call.then(function (r) {
       state.busy = false; $('bookBtn').disabled = false;
-      if (!r.ok) { toast(r.error); return loadWeek(); }
-      var mine = mineLocal(); mine.push(Object.assign({}, r.item, { pin: b.pin })); store.set('mr.mine', mine);
-      store.set('mr.profile', { name: b.name.trim(), pin: b.pin });
+      if (!r.ok) { toast(r.error); return; }
+      rememberMine(r.items || [r.item], b.pin);
+      store.set('mr.profile', { dept: b.dept, name: b.name.trim(), pin: b.pin });
       $('formDlg').close();
-      toast('예약되었습니다');
-      return loadWeek();
+      toast(form.item ? '수정되었습니다' : (r.items && r.items.length > 1 ? r.items.length + '건 예약되었습니다' : '예약되었습니다'));
+      loadWeek(); if (state.tab === 'mine') renderMine();
     });
   }
 
@@ -134,8 +174,8 @@
   var cancelTarget = null;
   function openInfo(item) {
     cancelTarget = item;
-    $('infoTitle').textContent = item.title || '(내용 없음)';
-    $('infoBody').textContent = roomName(item.room) + ' · ' + dateLabel(item.date) + ' ' + Lib.hm(item.start) + '–' + Lib.hm(item.end) + ' · ' + item.name;
+    $('infoTitle').textContent = purposeText(item);
+    $('infoBody').textContent = roomName(item.room) + ' · ' + dateLabel(item.date) + ' ' + Lib.hm(item.start) + '–' + Lib.hm(item.end) + ' · ' + whoText(item);
     var known = mineLocal().find(function (x) { return x.id === item.id; });
     $('cPin').value = known && known.pin ? known.pin : '';
     $('infoDlg').showModal();
@@ -167,8 +207,8 @@
     var list = Lib.mergeMine(mineLocal(), [], today);
     $('mineList').innerHTML = list.length ? list.map(function (x) {
       return '<div class="card"><div><div class="when">' + dateLabel(x.date) + ' ' + Lib.hm(x.start) + '–' + Lib.hm(x.end) +
-        '</div><div class="what">' + esc(roomName(x.room)) + ' · ' + esc(x.title || '(내용 없음)') + ' · ' + esc(x.name) +
-        '</div></div><button class="ghost" data-cancel="' + esc(x.id) + '">취소</button></div>';
+        '</div><div class="what">' + esc(roomName(x.room)) + ' · ' + esc(purposeText(x)) + ' · ' + esc(whoText(x)) +
+        '</div></div><button class="ghost" data-edit="' + esc(x.id) + '">수정</button><button class="ghost" data-cancel="' + esc(x.id) + '">취소</button></div>';
     }).join('') : '<p class="empty">예정된 내 예약이 없습니다</p>';
   }
 
@@ -269,7 +309,13 @@
   $('fStart').addEventListener('change', function () { fillEnd(+$('fStart').value + 60); });
   $('bookForm').addEventListener('submit', submitBooking);
   $('cancelForm').addEventListener('submit', submitCancel);
+  $('editBtn').addEventListener('click', function () {
+    if (!cancelTarget) return;
+    var it = cancelTarget; $('infoDlg').close(); openEdit(it);
+  });
   $('mineList').addEventListener('click', function (e) {
+    var ed = e.target.closest('[data-edit]');
+    if (ed) { var it = mineLocal().find(function (x) { return x.id === ed.dataset.edit; }); if (it) openEdit(it); return; }
     var b = e.target.closest('[data-cancel]'); if (!b) return;
     var item = mineLocal().find(function (x) { return x.id === b.dataset.cancel; });
     if (!item) return;

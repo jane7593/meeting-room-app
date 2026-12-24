@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="사업부 회의실 예약">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="style.css?v=20261224b">
+  <link rel="stylesheet" href="style.css?v=20261224c">
 </head>
 <body>
   <header class="top">
@@ -60,13 +60,22 @@
   <dialog id="formDlg">
     <form id="bookForm" method="dialog">
       <h2 id="formTitle">예약하기</h2>
-      <label>예약자 <input id="fName" maxlength="20" placeholder="이름" required></label>
-      <label>회의 내용 <input id="fTitle" maxlength="100" placeholder="예: 주간 팀 회의"></label>
+      <div class="row">
+        <label class="narrow">부서 <select id="fDept" required></select></label>
+        <label>이름 <input id="fName" maxlength="20" placeholder="이름" required></label>
+      </div>
+      <div class="row">
+        <label class="narrow">회의 목적 <select id="fPurpose" required></select></label>
+        <label>세부사항 <input id="fTitle" maxlength="100" placeholder="선택 사항"></label>
+      </div>
       <div class="row">
         <label>시작 <select id="fStart"></select></label>
         <label>종료 <select id="fEnd"></select></label>
       </div>
-      <label>취소용 숫자 4자리 <input id="fPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+      <label id="repeatRow">반복 <select id="fRepeat">
+        <option value="1">안 함</option><option value="2">매주 · 2주</option><option value="3">매주 · 3주</option><option value="4">매주 · 4주</option>
+      </select></label>
+      <label><span id="pinLabel">취소용 숫자 4자리</span> <input id="fPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
       <div class="actions">
         <button type="button" class="ghost" data-close>닫기</button>
         <button type="submit" class="primary" id="bookBtn">예약</button>
@@ -81,6 +90,7 @@
       <label>취소하려면 예약할 때 정한 숫자 4자리 <input id="cPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
       <div class="actions">
         <button type="button" class="ghost" data-close>닫기</button>
+        <button type="button" class="ghost" id="editBtn">수정</button>
         <button type="submit" class="danger">예약 취소</button>
       </div>
     </form>
@@ -89,10 +99,10 @@
   <div id="toast" role="status"></div>
 
   <!-- 배포할 때마다 ?v= 값을 바꿔야 휴대폰이 예전 파일을 쓰지 않습니다 -->
-  <script src="config.js?v=20261224b"></script>
-  <script src="gas/Logic.js?v=20261224b"></script>
-  <script src="lib.js?v=20261224b"></script>
-  <script src="api.js?v=20261224b"></script>
-  <script src="app.js?v=20261224b"></script>
+  <script src="config.js?v=20261224c"></script>
+  <script src="gas/Logic.js?v=20261224c"></script>
+  <script src="lib.js?v=20261224c"></script>
+  <script src="api.js?v=20261224c"></script>
+  <script src="app.js?v=20261224c"></script>
 </body>
 </html>
