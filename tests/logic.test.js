@@ -1,0 +1,49 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadGs } = require('./load');
+
+const L = loadGs(['gas/Logic.gs']);
+const now = { date: '2026-12-24', min: 9 * 60 };
+const ok = (over = {}) => ({
+  room: 'room1', date: '2026-12-25', start: 600, end: 660,
+  title: '주간 회의', name: '홍길동', pin: '1234', ...over,
+});
+const v = (over, existing = []) => L.validateBooking(ok(over), existing, now);
+
+test('정상 예약은 통과', () => assert.equal(v({}), null));
+test('없는 회의실 거부', () => assert.equal(v({ room: 'room9' }), '없는 회의실입니다'));
+test('운영 시간 밖 거부', () => {
+  assert.equal(v({ start: 470 }), '운영 시간(08:00~20:00) 안에서 예약하세요');
+  assert.equal(v({ end: 1210 }), '운영 시간(08:00~20:00) 안에서 예약하세요');
+});
+test('10분 단위가 아니면 거부', () => assert.equal(v({ start: 605 }), '10분 단위로 예약하세요'));
+test('시작이 종료보다 같거나 늦으면 거부', () => {
+  assert.equal(v({ start: 660, end: 660 }), '종료 시간이 시작 시간보다 늦어야 합니다');
+  assert.equal(v({ start: 700, end: 660 }), '종료 시간이 시작 시간보다 늦어야 합니다');
+});
+test('지난 날짜나 오늘 지난 시간 거부', () => {
+  assert.equal(v({ date: '2026-12-23' }), '지난 시간은 예약할 수 없습니다');
+  assert.equal(v({ date: '2026-12-24', start: 540, end: 600 }), '지난 시간은 예약할 수 없습니다');
+  assert.equal(v({ date: '2026-12-24', start: 550, end: 600 }), null);
+});
+test('예약자 검사', () => {
+  assert.equal(v({ name: '   ' }), '예약자를 입력하세요');
+  assert.equal(v({ name: 'ㄱ'.repeat(21) }), '예약자는 20자 이내로 입력하세요');
+});
+test('숫자 4자리 검사', () => {
+  assert.equal(v({ pin: '12a4' }), '숫자 4자리를 입력하세요');
+  assert.equal(v({ pin: '123' }), '숫자 4자리를 입력하세요');
+  assert.equal(v({ pin: '0123' }), null);
+});
+test('겹치면 거부, 맞닿으면 허용', () => {
+  const ex = [{ id: 'a', room: 'room1', date: '2026-12-25', start: 600, end: 660 }];
+  assert.equal(v({ start: 630, end: 690 }, ex), '이미 예약된 시간입니다');
+  assert.equal(v({ start: 660, end: 720 }, ex), null);
+  assert.equal(v({ room: 'room2', start: 630, end: 690 }, ex), null);
+});
+test('회의 내용은 비어도 됨', () => assert.equal(v({ title: '' }), null));
+test('publicView는 pinHash를 뺀다', () => {
+  const p = L.publicView({ id: 'x', room: 'room1', date: '2026-12-25', start: 600, end: 660, title: 't', name: 'n', pinHash: 'h', createdAt: 'c' });
+  assert.deepEqual(Object.keys(p).sort(), ['date', 'end', 'id', 'name', 'room', 'start', 'title']);
+});
+test('회의실 목록', () => assert.deepEqual([...L.ROOMS.map(r => r.name)], ['대회의실', '소회의실']));
