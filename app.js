@@ -279,8 +279,5 @@
   });
   document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
 
-  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  $('installLink').hidden = standalone;
-
   setTab('status');
 })();
