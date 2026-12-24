@@ -65,3 +65,25 @@ test('다른 곳에서 취소된 로컬 예약 정리', () => {
   const kept = arr(Lib.pruneLocal(local, ['1'], '2099-01-05', '2099-01-11')).map(x => x.id);
   assert.deepEqual(kept, ['1', '3']);
 });
+
+test('점심 시간은 빈 시작 시간과 종료 선택지에서 빠진다', () => {
+  const f = arr(Lib.freeStarts([], '2099-01-05', { date: '2026-12-24', min: 0 }));
+  assert.equal(f.includes(710), true);
+  assert.equal(f.includes(720), false);
+  assert.equal(f.includes(770), false);
+  assert.equal(f.includes(780), true);
+  assert.deepEqual(arr(Lib.endOptions([], 690)), [700, 710, 720]);
+});
+
+test('지금 상태 문구', () => {
+  const day = [
+    { start: 600, end: 660 },
+    { start: 900, end: 960 },
+  ];
+  assert.equal(Lib.statusText(day, 540), '지금 비어 있음 · 10:00부터 예약');
+  assert.equal(Lib.statusText(day, 600), '지금 사용 중 · 11:00까지');
+  assert.equal(Lib.statusText(day, 659), '지금 사용 중 · 11:00까지');
+  assert.equal(Lib.statusText(day, 730), '점심 시간 · 13:00까지');
+  assert.equal(Lib.statusText(day, 800), '지금 비어 있음 · 15:00부터 예약');
+  assert.equal(Lib.statusText(day, 1000), '지금 비어 있음');
+});

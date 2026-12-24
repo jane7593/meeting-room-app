@@ -47,3 +47,10 @@ test('publicView는 pinHash를 뺀다', () => {
   assert.deepEqual(Object.keys(p).sort(), ['date', 'end', 'id', 'name', 'room', 'start', 'title']);
 });
 test('회의실 목록', () => assert.deepEqual([...L.ROOMS.map(r => r.name)], ['대회의실', '소회의실']));
+
+test('점심 시간(12:00~13:00)과 겹치면 거부, 맞닿으면 허용', () => {
+  assert.equal(v({ start: 690, end: 730 }), '점심 시간(12:00~13:00)에는 예약할 수 없습니다');
+  assert.equal(v({ start: 720, end: 780 }), '점심 시간(12:00~13:00)에는 예약할 수 없습니다');
+  assert.equal(v({ start: 660, end: 720 }), null);
+  assert.equal(v({ start: 780, end: 840 }), null);
+});

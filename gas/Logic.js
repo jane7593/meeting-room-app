@@ -6,6 +6,7 @@ var ROOMS = [
 var OPEN = 8 * 60;   // 08:00
 var CLOSE = 20 * 60; // 20:00
 var STEP = 10;       // 분
+var LUNCH = [12 * 60, 13 * 60]; // 점심 시간 12:00~13:00 (예약 불가)
 
 function overlaps(a, b) {
   return a.room === b.room && a.date === b.date && a.start < b.end && b.start < a.end;
@@ -24,6 +25,7 @@ function validateBooking(b, existing, now) {
   if (!name) return '예약자를 입력하세요';
   if (name.length > 20) return '예약자는 20자 이내로 입력하세요';
   if (!/^[0-9]{4}$/.test(String(b.pin))) return '숫자 4자리를 입력하세요';
+  if (s < LUNCH[1] && LUNCH[0] < e) return '점심 시간(12:00~13:00)에는 예약할 수 없습니다';
   var me = { room: b.room, date: b.date, start: s, end: e };
   if ((existing || []).some(function (x) { return overlaps(me, x); })) return '이미 예약된 시간입니다';
   return null;
