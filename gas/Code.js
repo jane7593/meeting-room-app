@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 // 회의실 예약 - 웹 API (구글 시트 저장)
 // 배포 전에 SALT를 아무 문자열로 바꾸세요. 한 번 정한 뒤에는 바꾸지 마세요(바꾸면 기존 예약을 취소할 수 없습니다).
 var SALT = 'CHANGE-ME-TO-ANY-RANDOM-TEXT';
