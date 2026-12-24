@@ -230,3 +230,8 @@ label input::placeholder { color: var(--faint); }
 /* 제목 앞 메모 아이콘 */
 .top h1 { display: flex; align-items: center; gap: 8px; }
 .top h1 .logo { flex: none; width: 24px; height: 24px; filter: drop-shadow(0 3px 6px rgba(123, 140, 247, .35)); }
+
+/* 달력 주말 색: 일요일 빨강, 토요일 파랑 (흐린 톤) */
+.wdh span:first-child, .mgrid > .md:nth-child(7n+1) { color: #e0828f; }
+.wdh span:last-child, .mgrid > .md:nth-child(7n) { color: #7c9fe0; }
+.mgrid > .md.mwe { opacity: .5; }
