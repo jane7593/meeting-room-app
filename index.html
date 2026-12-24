@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>사업부 회의실 예약</title>
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#e9f1ff">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,7 +12,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="사업부 회의실 예약">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="style.css?v=20261224c">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css?v=20261224d">
 </head>
 <body>
   <header class="top">
@@ -24,7 +25,7 @@
 
   <main>
     <section id="view-status">
-      <div class="cal" id="cal">
+      <div class="cal glass" id="cal">
         <div class="monthLabel" id="monthLabel"></div>
         <div class="week" id="week">
           <button class="nav" id="prevWeek" aria-label="이전 주">‹</button>
@@ -38,13 +39,11 @@
         <button class="handle" id="calHandle" aria-label="달력 펼치기" aria-expanded="false"><span></span></button>
       </div>
       <div class="status" id="status"><span class="dot"></span><div><b id="statusMain">불러오는 중…</b><small id="statusSub"></small></div></div>
-      <div class="dayhead">
-        <strong id="dayLabel"></strong>
-        <span>
-          <button class="primary small" id="newBtn">+ 예약하기</button>
-        </span>
+      <div class="sheet">
+        <div class="dayhead"><strong id="dayLabel"></strong></div>
+        <div class="timeline" id="timeline"></div>
       </div>
-      <div class="timeline" id="timeline"></div>
+      <button class="fab" id="newBtn" aria-label="예약하기">+</button>
     </section>
 
     <section id="view-mine" hidden>
@@ -99,10 +98,10 @@
   <div id="toast" role="status"></div>
 
   <!-- 배포할 때마다 ?v= 값을 바꿔야 휴대폰이 예전 파일을 쓰지 않습니다 -->
-  <script src="config.js?v=20261224c"></script>
-  <script src="gas/Logic.js?v=20261224c"></script>
-  <script src="lib.js?v=20261224c"></script>
-  <script src="api.js?v=20261224c"></script>
-  <script src="app.js?v=20261224c"></script>
+  <script src="config.js?v=20261224d"></script>
+  <script src="gas/Logic.js?v=20261224d"></script>
+  <script src="lib.js?v=20261224d"></script>
+  <script src="api.js?v=20261224d"></script>
+  <script src="app.js?v=20261224d"></script>
 </body>
 </html>
